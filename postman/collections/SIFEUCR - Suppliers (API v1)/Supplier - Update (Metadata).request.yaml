@@ -1,0 +1,24 @@
+$kind: http-request
+name: Supplier - Update (Metadata)
+description: |
+  Metadata para solicitar actualización (UPDATE) de un proveedor existente.
+
+  Requiere:
+  - `supplierId` (env) o reemplazarlo en la URL.
+
+  Devuelve:
+  - supplier (data actual)
+  - categories (posibles)
+  - province_choices
+url: "{{baseUrl}}/suppliers/1/edit"
+method: GET
+headers:
+  Authorization: Bearer {{accessToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 1100

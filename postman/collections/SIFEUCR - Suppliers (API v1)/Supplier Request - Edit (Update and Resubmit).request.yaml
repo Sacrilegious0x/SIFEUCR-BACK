@@ -1,0 +1,35 @@
+$kind: http-request
+description: |
+  Edita una solicitud en CHANGES_REQUESTED y la vuelve a mandar a UNDER_REVIEW.
+
+  Requiere:
+  - `supplierChangeRequestId`.
+
+  Nota:
+  - Según el tipo de solicitud (CREATE vs UPDATE), el backend valida con serializers distintos.
+  - En UPDATE, no se permite cambiar la cédula (`id_number`).
+url: "{{baseUrl}}/suppliers/request/{{supplierChangeRequestId}}/edit"
+method: PATCH
+headers:
+  Authorization: "Bearer {{accessToken}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "legal_name": "Proveedor Corregido S.A.",
+      "trade_name": "Proveedor Corregido",
+      "email": "proveedor-corregido@example.com",
+      "phone_number": "",
+      "province": "SAN JOSÉ",
+      "iban": "CR00000000000000000000000000",
+      "category_ids": [1]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200 or 403', function () {
+        pm.expect([200, 403]).to.include(pm.response.code);
+      });
+    language: text/javascript
+order: 1310

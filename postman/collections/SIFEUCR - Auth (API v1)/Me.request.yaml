@@ -1,0 +1,39 @@
+$kind: http-request
+description: |
+  Devuelve información del usuario autenticado + unidades accesibles.
+
+  Env vars requeridas:
+  - accessToken
+
+  Side effects:
+  - setea unitIdCandidate (primera unidad disponible o la activa)
+url: "{{baseUrl}}/auth/me/"
+method: GET
+headers:
+  Authorization: Bearer {{accessToken}}
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Status 200', function () {
+        pm.response.to.have.status(200);
+      });
+
+      const json = pm.response.json();
+
+      pm.test('Has basic user fields', function () {
+        pm.expect(json).to.have.property('id');
+        pm.expect(json).to.have.property('username');
+        pm.expect(json).to.have.property('units');
+        pm.expect(json.units).to.be.an('array');
+      });
+
+      // Convenience: pick a unit for active-unit POST if not set
+
+      const candidate = (json.active_unit && json.active_unit.id) ||
+      (json.units[0] && json.units[0].id);
+
+      if (candidate) {
+        pm.environment.set('unitIdCandidate', candidate);
+      }
+    language: text/javascript
+order: 4000

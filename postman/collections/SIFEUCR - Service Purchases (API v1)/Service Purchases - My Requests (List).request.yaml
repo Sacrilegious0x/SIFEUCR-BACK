@@ -1,0 +1,114 @@
+$kind: http-request
+name: Service Purchases - My Requests (List)
+description: >
+  Lista solicitudes de compra de servicios de la unidad activa.
+
+
+  Endpoint:
+
+  - GET `/api/v1/service_purchases/my_requests/`
+
+
+  Requiere:
+
+  - JWT (`accessToken`)
+
+  - Unidad activa en sesión/cookie: ejecutar antes `Auth → Active Unit - Set`.
+
+
+  Query params (opcionales):
+
+  - `status`: ej `DRAFT`, `SUBMITTED`, ... (se envía en minúsculas y se
+  normaliza)
+
+  - `q`: texto de búsqueda
+
+  - `start_created`, `end_created`: rango fechas de creación
+
+  - `start_updated`, `end_updated`: rango fechas de actualización
+
+  - `page`: paginación
+
+
+  Variables opcionales de env (si no existen, se asumen vacías):
+
+  - sprStatus, sprQ, sprStartCreated, sprEndCreated, sprStartUpdated,
+  sprEndUpdated, sprPage
+url: "{{baseUrl}}/service_purchases/my_requests/?status={{sprStatus}}&q={{sprQ}\
+  }&start_created={{sprStartCreated}}&end_created={{sprEndCreated}}&start_updat\
+  ed={{sprStartUpdated}}&end_updated={{sprEndUpdated}}&page={{sprPage}}"
+method: GET
+headers:
+  Authorization: Bearer {{accessToken}}
+queryParams:
+  status: "{{sprStatus}}"
+  q: "{{sprQ}}"
+  start_created: "{{sprStartCreated}}"
+  end_created: "{{sprEndCreated}}"
+  start_updated: "{{sprStartUpdated}}"
+  end_updated: "{{sprEndUpdated}}"
+  page: "{{sprPage}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Default optional filters so the URL never contains unresolved {{vars}}.
+      function setDefaultVar(name, defaultValue) {
+        var current = pm.environment.get(name);
+        if (current === undefined || current === null) {
+          pm.variables.set(name, defaultValue);
+          return;
+        }
+        pm.variables.set(name, String(current));
+      }
+
+      setDefaultVar('sprStatus', '');
+      setDefaultVar('sprQ', '');
+      setDefaultVar('sprStartCreated', '');
+      setDefaultVar('sprEndCreated', '');
+      setDefaultVar('sprStartUpdated', '');
+      setDefaultVar('sprEndUpdated', '');
+      setDefaultVar('sprPage', '1');
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200/401/409', function () {
+        pm.expect([200, 401, 409]).to.include(pm.response.code);
+      });
+
+      if (pm.response.code === 200) {
+        var json = pm.response.json();
+
+        pm.test('Has meta + pagination keys', function () {
+          pm.expect(json).to.have.property('meta');
+          pm.expect(json.meta).to.have.property('unit');
+          pm.expect(json.meta.unit).to.have.property('id');
+          pm.expect(json.meta.unit).to.have.property('name');
+
+          pm.expect(json).to.have.property('count');
+          pm.expect(json).to.have.property('results');
+          pm.expect(json.results).to.be.an('array');
+        });
+
+        pm.test('Meta filters echo params', function () {
+          pm.expect(json.meta).to.have.property('filters');
+          pm.expect(json.meta.filters).to.have.property('status');
+          pm.expect(json.meta.filters).to.have.property('q');
+        });
+
+        var expectedUnitId = pm.environment.get('activeUnitId');
+        if (expectedUnitId) {
+          pm.test('Uses active unit from session', function () {
+            pm.expect(String(json.meta.unit.id)).to.eql(String(expectedUnitId));
+          });
+        }
+
+        // If there are results, sanity-check a couple of fields.
+        if (Array.isArray(json.results) && json.results.length > 0) {
+          pm.test('First result has id + status', function () {
+            pm.expect(json.results[0]).to.have.property('id');
+            pm.expect(json.results[0]).to.have.property('status');
+          });
+        }
+      }
+    language: text/javascript
+order: 1010

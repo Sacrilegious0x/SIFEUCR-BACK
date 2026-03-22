@@ -1,0 +1,22 @@
+$kind: http-request
+description: |
+  Metadata para editar una solicitud devuelta (estado CHANGES_REQUESTED).
+
+  Requiere:
+  - `supplierChangeRequestId`.
+
+  Respuestas comunes:
+  - `200`: editable
+  - `403`: no editable (estado distinto o no es dueño)
+url: "{{baseUrl}}/suppliers/request/{{supplierChangeRequestId}}/edit"
+method: GET
+headers:
+  Authorization: "Bearer {{accessToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200 or 403', function () {
+        pm.expect([200, 403]).to.include(pm.response.code);
+      });
+    language: text/javascript
+order: 1300

@@ -1,0 +1,27 @@
+$kind: collection
+description: |
+  Colección base de autenticación para SIFEUCR API v1.
+
+  Flujo recomendado:
+  1) Token - Obtain Pair (Login)
+  2) Me
+  3) Active Unit - Set
+
+  Notas:
+  - Los endpoints usan JWT (Bearer).
+  - La “unidad activa” se guarda en sesión (cookies). Postman suele conservarlas automáticamente.
+scripts:
+  - type: http:beforeRequest
+    code: >-
+      // Collection-level pre-request
+
+      // Ensures baseUrl exists and normalizes it (no trailing slash).
+
+      var baseUrl = pm.environment.get('baseUrl');
+
+      if (!baseUrl) {
+        throw new Error('Missing environment variable: baseUrl (e.g. http://localhost:8000/api/v1)');
+      }
+
+      pm.environment.set('baseUrl', String(baseUrl).replace(/\/+$/, ''));
+    language: text/javascript

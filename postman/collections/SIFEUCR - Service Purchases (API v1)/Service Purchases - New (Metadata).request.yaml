@@ -1,0 +1,45 @@
+$kind: http-request
+name: Service Purchases - New (Metadata)
+description: >
+  Obtiene metadata para crear una solicitud de compra de servicio para un
+  proveedor.
+
+
+  Requiere:
+
+  - `supplierId` (env)
+
+
+  Devuelve:
+
+  - supplier
+
+  - active_unit
+
+  - categories
+
+
+  Side effects:
+
+  - Si hay categorías, guarda `serviceCategoryId` con el primer id.
+url: "{{baseUrl}}/service_purchases/new/1/"
+method: GET
+headers:
+  Authorization: Bearer {{accessToken}}
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Status 200 or 409 (no active unit)', function () {
+        pm.expect([200, 409]).to.include(pm.response.code);
+      });
+
+
+      if (pm.response.code === 200) {
+        var json = pm.response.json();
+        var categories = json && json.categories;
+        if (Array.isArray(categories) && categories.length > 0 && categories[0].id) {
+          pm.environment.set('serviceCategoryId', categories[0].id);
+        }
+      }
+    language: text/javascript
+order: 1000

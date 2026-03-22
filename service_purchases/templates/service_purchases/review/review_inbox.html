@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisión - SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699; --accent: #1c7ed6; --success: #28a745;
+        --warning: #ffc107; --light: #f8f9fa; --dark: #343a40; --gray: #6c757d;
+      }
+      body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 1400px; margin: 2rem auto; color: var(--dark); background-color: #f4f7f6; padding: 0 1rem; }
+      
+      /* Encabezado */
+      .header-area { 
+        margin-bottom: 2rem; 
+        border-bottom: 3px solid var(--primary); 
+        padding-bottom: 1rem; 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: flex-start; 
+      }
+      .header-title h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+      
+      .unit-context { background: #e9ecef; padding: 0.5rem 1rem; border-radius: 4px; display: inline-block; margin-top: 10px; font-size: 0.9rem; color: var(--secondary); }
+
+      /* Estilo del link de Inicio (Consistente con las otras pantallas) */
+      .btn-home-link { 
+        color: var(--gray); 
+        font-weight: 600; 
+        text-decoration: none; 
+        font-size: 1rem;
+        transition: color 0.2s;
+        margin-top: 10px;
+      }
+      .btn-home-link:hover { color: var(--dark); text-decoration: underline; }
+
+      /* Tabla */
+      .table-card { background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); overflow-x: auto; border: 1px solid #dee2e6; }
+      table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+      th { text-align: left; padding: 14px; background-color: var(--light); color: var(--primary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #eee; }
+      td { padding: 14px; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem; vertical-align: middle; }
+      tr:hover { background-color: #fcfcfc; }
+
+      /* Action Link */
+      .id-badge { background: var(--primary); color: white; padding: 4px 10px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 0.85rem; }
+      .id-badge:hover { background: var(--accent); }
+
+      /* Badges */
+      .badge { display: inline-block; padding: 4px 10px; border-radius: 50px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; border: 1px solid var(--accent); color: var(--accent); background: #e7f3f5; }
+
+      .unit-cell { font-weight: 600; color: #444; }
+      .amount-cell { font-weight: bold; text-align: right; font-family: 'Courier New', monospace; font-size: 1rem; }
+      .date-cell { font-size: 0.8rem; color: var(--gray); line-height: 1.2; }
+      .nowrap { white-space: nowrap; }
+
+      /* Estado vacío */
+      .empty-state { padding: 4rem; text-align: center; color: var(--gray); }
+    </style>
+  </head>
+  <body>
+
+    <div class="header-area">
+      <div class="header-title">
+        <h1>Solicitudes por aprobar (SIFEUCR)</h1>
+        <div class="unit-context">
+          Unidad ejecutora activa: <strong>{{ active_unit }}</strong>
+        </div>
+      </div>
+      
+      <a href="/home" class="btn-home-link">Volver al Inicio</a>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Estado</th>
+            <th>Unidad Solicitante</th>
+            <th>Proveedor</th>
+            <th>Cédula / ID</th>
+            <th>Número de orden</th>
+            <th style="text-align: right;">Total</th>
+            <th>Cronología</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            {% with r=row.spr %}
+            <tr>
+              <td>
+                {% if r.id %}
+                  <a href="{% url 'service_purchases:review_service_request' r.id %}" class="id-badge">#{{ r.id }}</a>
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+              </td>
+              
+              <td><span class="badge">{{ r.status }}</span></td>
+              
+              <td class="unit-cell">{{ r.executing_unit }}</td>
+              
+              <td style="font-weight: 500;">
+                {{ r.supplier.trade_name|default:r.supplier.legal_name }}
+              </td>
+
+              <td class="muted nowrap">
+                {{ r.supplier.id_number }}
+              </td>
+              
+              <td class="muted">{{ r.order_number|default:"—" }}</td>
+              
+              <td class="amount-cell nowrap">{{ r.total }}</td>
+              
+              <td class="date-cell nowrap">
+                <div><strong>Act:</strong> {{ r.updated_at|date:"d/m/y H:i" }}</div>
+                <div><strong>Cre:</strong> {{ r.created_at|date:"d/m/y H:i" }}</div>
+              </td>
+            </tr>
+            {% endwith %}
+          {% empty %}
+            <tr>
+              <td colspan="8" class="empty-state">
+                <p>No hay solicitudes pendientes de aprobación.</p>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <footer style="margin-top: 2rem; text-align: center; color: var(--gray); font-size: 0.8rem;">
+        SIFEUCR — {% now "Y" %}
+    </footer>
+
+  </body>
+</html>

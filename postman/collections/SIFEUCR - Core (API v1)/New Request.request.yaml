@@ -1,0 +1,35 @@
+$kind: http-request
+name: Dashboard
+description: |
+
+  Dashboard del usuario para la unidad activa.
+
+  Notas:
+  - Requiere JWT (`Authorization: Bearer {{accessToken}}`).
+  - Si no hay unidad activa en sesión, devuelve `409`.
+
+  Respuesta (200) incluye:
+  - unit: {id, name}
+  - permissions: flags de permisos
+  - budget: montos anuales/semestrales/disponibles
+url: "{{baseUrl}}/core/dashboard/"
+method: GET
+headers:
+  Authorization: "Bearer {{accessToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200 or 409 (no active unit)', function () {
+        pm.expect([200, 409]).to.include(pm.response.code);
+      });
+
+      if (pm.response.code === 200) {
+        var json = pm.response.json();
+        pm.test('Has unit + permissions + budget', function () {
+          pm.expect(json).to.have.property('unit');
+          pm.expect(json).to.have.property('permissions');
+          pm.expect(json).to.have.property('budget');
+        });
+      }
+    language: text/javascript
+order: 1000

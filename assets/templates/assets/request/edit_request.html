@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Solicitud de Activo #{{ asset_request.pk }} · SIFEUCR</title>
+    <style>
+        :root {
+            --primary: #006699; --primary-hover: #004d73; --success: #28a745;
+            --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+            --accent-blue: #00a3e0;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem;
+            background-color: #f0f2f5; color: var(--dark); line-height: 1.6;
+        }
+
+        /* Navegación */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .btn-back { color: var(--gray); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
+        .btn-back:hover { color: var(--dark); text-decoration: underline; }
+
+        /* Tarjeta del Formulario */
+        .form-card { 
+            background: white; border-radius: 12px; border: 1px solid var(--border); 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden; 
+        }
+        .card-header { 
+            background: var(--light); padding: 1.5rem; border-bottom: 1px solid var(--border);
+            border-top: 4px solid var(--primary);
+        }
+        .card-header h2 { margin: 0; font-size: 1.25rem; color: var(--primary); }
+        .card-header p { margin: 5px 0 0; font-size: 0.85rem; color: var(--gray); }
+
+        .card-body { padding: 2rem; }
+
+        /* Inputs y Grupos */
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; font-weight: 700; margin-bottom: 0.4rem; font-size: 0.9rem; }
+        
+        textarea { 
+            width: 100%; padding: 0.75rem; 
+            border: 1px solid var(--border); border-radius: 8px; 
+            font-family: inherit; font-size: 1rem; resize: vertical; outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 102, 153, 0.1); }
+
+        .error-box { 
+            background: #fff5f5; color: var(--danger); padding: 1rem; 
+            border-radius: 8px; font-size: 0.85rem; margin-bottom: 1.5rem;
+            border: 1px solid #feb2b2;
+        }
+
+        .info-box { 
+            background: #e7f3f8; color: var(--primary); padding: 1rem; 
+            border-radius: 8px; font-size: 0.85rem; margin-bottom: 1.5rem;
+            border: 1px solid #d1e9f0;
+        }
+
+        /* Botones */
+        .actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2.5rem; }
+        .btn { 
+            padding: 0.7rem 1.5rem; border-radius: 8px; font-weight: bold; 
+            text-decoration: none; cursor: pointer; border: none; font-family: inherit;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-cancel { background: var(--light); color: var(--gray); }
+        .btn-cancel:hover { background: #e2e6ea; }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <a href="{% url 'asset_purchases:request_detail' asset_request.pk %}" class="btn-back">← Volver al Detalle</a>
+    </nav>
+
+    <div class="form-card">
+        <div class="card-header">
+            <h2>Editar Solicitud de Activo #{{ asset_request.pk }}</h2>
+            <p>Unidad: <strong>{{ unit.name }}</strong></p>
+        </div>
+
+        <form method="POST" class="card-body">
+            {% csrf_token %}
+
+            {% if error %}
+                <div class="error-box">
+                    <strong>⚠️ Error al actualizar:</strong> {{ error }}
+                </div>
+            {% endif %}
+
+            <div class="info-box">
+                <strong>📝 Modo Edición:</strong> Realice los ajustes necesarios en la descripción o justificación técnica según lo solicitado por los revisores.
+            </div>
+
+            <div class="form-group">
+                <label for="description">Descripción detallada</label>
+                <textarea 
+                    name="description" 
+                    id="description" 
+                    style="min-height: 120px;"
+                    placeholder="Especifique características técnicas, marca sugerida, modelo o dimensiones..."
+                    required>{{ asset_request.description }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="justification">Justificación de la compra</label>
+                <textarea 
+                    name="justification" 
+                    id="justification" 
+                    style="min-height: 100px;"
+                    placeholder="¿Por qué es necesaria esta adquisición?">{{ asset_request.justification|default:'' }}</textarea>
+            </div>
+
+            <div class="actions">
+                <a href="{% url 'asset_purchases:request_detail' asset_request.pk %}" class="btn btn-cancel">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+        SIFEUCR — Federación de Estudiantes de la Universidad de Costa Rica
+    </footer>
+
+</body>
+</html>

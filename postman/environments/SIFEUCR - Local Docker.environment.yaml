@@ -1,0 +1,56 @@
+name: SIFEUCR - Local Docker
+values:
+  - key: baseUrl
+    value: 'http://localhost:8000/api/v1'
+    enabled: true
+  - key: username
+    value: ''
+    enabled: true
+  - key: password
+    value: ''
+    enabled: true
+  - key: accessToken
+    value: ''
+    enabled: true
+  - key: refreshToken
+    value: ''
+    enabled: true
+  - key: unitIdCandidate
+    value: ''
+    enabled: true
+  - key: activeUnitId
+    value: ''
+    enabled: true
+  - key: supplierId
+    value: ''
+    enabled: true
+  - key: supplierChangeRequestId
+    value: ''
+    enabled: true
+  - key: serviceCategoryId
+    value: ''
+    enabled: true
+  - key: servicePurchaseRequestId
+    value: ''
+    enabled: true
+  - key: sprStatus
+    value: ''
+    enabled: true
+  - key: sprQ
+    value: ''
+    enabled: true
+  - key: sprStartCreated
+    value: ''
+    enabled: true
+  - key: sprEndCreated
+    value: ''
+    enabled: true
+  - key: sprStartUpdated
+    value: ''
+    enabled: true
+  - key: sprEndUpdated
+    value: ''
+    enabled: true
+  - key: sprPage
+    value: '1'
+    enabled: true

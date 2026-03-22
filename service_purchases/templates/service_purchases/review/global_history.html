@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial Global · SIFEUCR</title>
+    <style>
+        :root {
+            --primary: #006699; --primary-light: #e7f3f8; --success: #28a745;
+            --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+        }
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem;
+            background-color: #f0f2f5; color: var(--dark);
+        }
+
+        /* Contenedor de Filtros (Lo que se ve en tu imagen) */
+        .filters-container {
+            display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-end;
+            background: white; padding: 1.5rem; border-radius: 12px;
+            border: 1px solid var(--border); margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .filter-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .filter-group label { font-size: 0.75rem; font-weight: 700; color: var(--gray); text-transform: uppercase; }
+        
+        .search-input { padding: 0.6rem 1rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
+        .search-btn { background: var(--primary); color: white; border: none; padding: 0.6rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        
+        .date-input-pair { display: flex; align-items: center; gap: 0.5rem; }
+        .date-input-pair input { padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; }
+
+        /* Tabla de Resultados */
+        .content-card { background: white; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        th { background: var(--light); color: var(--primary); text-align: left; padding: 1rem; font-size: 0.75rem; text-transform: uppercase; border-bottom: 2px solid #eee; }
+        td { padding: 1rem; border-bottom: 1px solid #f1f1f1; font-size: 0.9rem; }
+        tr:hover { background-color: var(--primary-light); }
+
+        .btn-clear { color: var(--danger); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 0.5rem; }
+    </style>
+</head>
+<body>
+
+    <div style="margin-bottom: 2rem;">
+        <h1 style="color: var(--primary); margin: 0;">Historial Global de Solicitudes</h1>
+        <p style="color: var(--gray); margin: 0;">Unidad activa: <strong>{{ active_unit.name }}</strong></p>
+    </div>
+
+    <form method="GET" class="filters-container">
+        <div class="filter-group" style="flex-grow: 1;">
+            <label>Búsqueda General</label>
+            <div style="display: flex; gap: 5px;">
+                <input type="text" name="q" value="{{ query|default:'' }}" placeholder="ID, proveedor, orden..." class="search-input" style="flex-grow: 1;">
+                <button type="submit" class="search-btn">Buscar</button>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Unidad Ejecutora</label>
+            <select name="unit_id" class="search-input">
+                <option value="">Todas las unidades</option>
+                {% for u in units %}
+                    <option value="{{ u.id }}" {% if u.id == selected_unit %}selected{% endif %}>{{ u.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Creado entre</label>
+            <div class="date-input-pair">
+                <input type="date" name="start_created" value="{{ start_created|default:'' }}">
+                <span style="color: var(--gray);">y</span>
+                <input type="date" name="end_created" value="{{ end_created|default:'' }}">
+            </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <a href="{% url 'service_purchases:global_history' %}" class="btn-clear" style="color: #dc3545;">Limpiar filtros</a>
+        </div>
+    </form>
+
+    <div class="content-card">
+        <div style="overflow-x: auto;">
+            {% if rows %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Unidad</th>
+                            <th>Estado</th>
+                            <th>Orden de compra</th>
+                            <th>Proveedor</th>
+                            <th style="text-align: right;">Total</th>
+                            <th>Fechas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for spr in rows %}
+                            <tr>
+                                <td><a href="{% url 'purchases:view_service_request' spr.pk %}" style="color: var(--primary); font-weight: bold; text-decoration: none;">#{{ spr.pk }}</a></td>
+                                <td style="font-size: 0.8rem; color: var(--gray);">{{ spr.executing_unit.name }}</td>
+                                <td>{{ spr.get_status_display }}</td>
+                                <td>{{ spr.purchase_order.number|default:"-" }}</td>
+                                <td style="font-weight: 600;">{{ spr.supplier.trade_name|default:spr.supplier.legal_name }}</td>
+                                <td style="text-align: right; font-weight: bold;">₡{{ spr.total|floatformat:2 }}</td>
+                                <td style="font-size: 0.8rem; color: var(--gray);">
+                                    <div>Creación: {{ spr.created_at|date:"d/m/Y" }}</div>
+                                    <div>Act: {{ spr.updated_at|date:"d/m/Y" }}</div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div style="padding: 5rem; text-align: center; color: var(--gray);">
+                    <p>No se encontraron solicitudes con los filtros actuales.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>

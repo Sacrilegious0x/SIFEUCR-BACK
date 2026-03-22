@@ -1,0 +1,46 @@
+$kind: http-request
+name: Supplier - Update (Create Request)
+description: |
+  Crea una solicitud de actualización de proveedor (UPDATE).
+
+  Requiere:
+  - `supplierId` (env) o reemplazarlo en la URL.
+
+  Notas:
+  - `category_ids` es obligatorio y no puede venir vacío.
+  - El backend actualmente requiere enviar `id_number` en el payload.
+
+  Side effects:
+  - Si responde `201`, guarda `supplierChangeRequestId`.
+url: "{{baseUrl}}/suppliers/3/edit"
+method: POST
+headers:
+  Authorization: Bearer {{accessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "legal_name": "Proveedor Editado S.A.",
+      "trade_name": "Proveedor Editado",
+      "email": "proveedor-editado@example.com",
+      "phone_number": "",
+      "province": "SAN JOSÉ",
+      "iban": "CR00000000000000000000000000",
+      "category_ids": [1]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201 (ok) or 400 (validation)', function () {
+        pm.expect([201, 400]).to.include(pm.response.code);
+      });
+
+      if (pm.response.code === 201) {
+        var json = pm.response.json();
+        if (json && json.change_request_id) {
+          pm.environment.set('supplierChangeRequestId', json.change_request_id);
+        }
+      }
+    language: text/javascript
+order: 1110

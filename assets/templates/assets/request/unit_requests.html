@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Activos · SIFEUCR</title>
+    <style>
+        :root {
+            --primary: #006699; --primary-light: #e7f3f8; --success: #28a745;
+            --warning: #ffc107; --danger: #dc3545; --light: #f8f9fa; 
+            --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem;
+            background-color: #f0f2f5; color: var(--dark);
+        }
+
+        /* Navegación Superior */
+        .top-nav { margin-bottom: 1rem; }
+        .btn-home { 
+            color: var(--gray); text-decoration: none; font-weight: 600; 
+            font-size: 0.85rem; display: inline-flex; align-items: center; gap: 5px;
+            transition: color 0.2s;
+        }
+        .btn-home:hover { color: var(--primary); }
+
+        /* Encabezado */
+        .header-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .header-section h1 { color: var(--primary); margin: 0; font-size: 1.8rem; }
+        .btn-new { 
+            background: var(--success); color: white; text-decoration: none; 
+            padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: bold; 
+            font-size: 0.9rem; transition: transform 0.2s;
+        }
+        .btn-new:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+        /* Contenedor de Filtros */
+        .filters-card {
+            background: white; padding: 1.5rem; border-radius: 12px;
+            border: 1px solid var(--border); margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .filter-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; align-items: flex-end; }
+        .filter-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .filter-group label { font-size: 0.75rem; font-weight: bold; color: var(--gray); text-transform: uppercase; }
+        
+        .input-styled { padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
+        .btn-filter { background: var(--primary); color: white; border: none; padding: 0.6rem; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-clear { background: var(--light); color: var(--gray); text-decoration: none; text-align: center; padding: 0.6rem; border-radius: 6px; font-size: 0.85rem; }
+
+        /* Tabla de Resultados */
+        .table-container { background: white; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: var(--light); color: var(--primary); text-align: left; padding: 1rem; font-size: 0.75rem; text-transform: uppercase; border-bottom: 2px solid #eee; }
+        td { padding: 1rem; border-bottom: 1px solid #f1f1f1; font-size: 0.9rem; vertical-align: middle; }
+        tr:hover { background-color: var(--primary-light); }
+
+        /* Badges de Estado */
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; display: inline-block; }
+        .badge-info { background: #e3f2fd; color: #0d47a1; }
+        .badge-warning { background: #fffde7; color: #f57f17; }
+        .badge-success { background: #e8f5e9; color: #1b5e20; }
+        .badge-danger { background: #ffebee; color: #b71c1c; }
+
+        .empty-state { padding: 4rem; text-align: center; color: var(--gray); }
+
+        @media (max-width: 768px) {
+            .header-section { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <a href="/home" class="btn-home">
+            🏠 Volver al inicio
+        </a>
+    </nav>
+
+    <div class="header-section">
+        <div>
+            <h1>Mis Solicitudes de Activos</h1>
+            <p style="color: var(--gray); margin: 5px 0 0;">Unidad: <strong>{{ unit.name }}</strong></p>
+        </div>
+        <a href="{% url 'asset_purchases:new_asset_request' %}" class="btn-new">+ Solicitar Activo</a>
+    </div>
+
+    <div class="filters-card">
+        <form method="GET" class="filter-form">
+            <div class="filter-group">
+                <label>Búsqueda</label>
+                <input type="text" name="q" value="{{ q|default:'' }}" placeholder="ID o palabras clave..." class="input-styled">
+            </div>
+
+            <div class="filter-group">
+                <label>Estado</label>
+                <select name="status" class="input-styled">
+                    <option value="">Todos los estados</option>
+                    <option value="under_coes_review" {% if status_filter == 'under_coes_review' %}selected{% endif %}>Bajo revisión COES</option>
+                    <option value="under_sf_review" {% if status_filter == 'under_sf_review' %}selected{% endif %}>Bajo revisión Finanzas</option>
+                    <option value="in_procurement" {% if status_filter == 'in_procurement' %}selected{% endif %}>En procura</option>
+                    <option value="delivered" {% if status_filter == 'delivered' %}selected{% endif %}>Entregado</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Creado entre</label>
+                <div style="display: flex; gap: 5px; align-items: center;">
+                    <input type="date" name="start_created" value="{{ start_created|default:'' }}" class="input-styled" style="font-size: 0.7rem;">
+                    <input type="date" name="end_created" value="{{ end_created|default:'' }}" class="input-styled" style="font-size: 0.7rem;">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button type="submit" class="btn-filter">Filtrar</button>
+                <a href="{% url 'asset_purchases:unit_requests' %}" class="btn-clear">Limpiar</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-container">
+        {% if assets_requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th style="width: 150px;">Estado</th>
+                        <th>Descripción</th>
+                        <th style="width: 120px;">Fecha Solicitud</th>
+                        <th style="text-align: center;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asset in assets_requests %}
+                        <tr>
+                            <td><strong>#{{ asset.id }}</strong></td>
+                            <td>
+                                <span class="badge 
+                                    {% if asset.status == 'DELIVERED' %}badge-success
+                                    {% elif asset.status == 'REJECTED' %}badge-danger
+                                    {% elif asset.status == 'IN_PROCUREMENT' %}badge-info
+                                    {% else %}badge-warning{% endif %}">
+                                    {{ asset.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <div style="max-width: 400px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    {{ asset.description|truncatechars:100 }}
+                                </div>
+                            </td>
+                            <td style="color: var(--gray); font-size: 0.8rem;">
+                                {{ asset.created_at|date:"d/m/Y" }}
+                            </td>
+                            <td style="text-align: center;">
+                                <a href="{% url 'asset_purchases:request_detail' asset.id %}" style="color: var(--primary); font-weight: bold; text-decoration: none;">Ver Detalle</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <p>No se encontraron solicitudes de activos con los criterios seleccionados.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+        SIFEUCR — Federación de Estudiantes de la Universidad de Costa Rica
+    </footer>
+
+</body>
+</html>

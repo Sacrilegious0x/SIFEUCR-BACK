@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Django
+*.log
+media/
+staticfiles/
+
+# Env
+.env
+
+# Virtualenv
+.venv/
+
+# Editor/OS
+.vscode/
+.idea/
+.DS_Store
+
+# Docker volumes (no siempre aplica, pero ok)
+postgres_data/
+
+# Sonar (avoid committing large binaries and secrets)
+sonar-scanner-*/
+sonar-scanner-cli-*.zip
+sonar.sh

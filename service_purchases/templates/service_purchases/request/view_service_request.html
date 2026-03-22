@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitud #{{ spr.pk }} · SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73; --success: #28a745;
+        --warning: #ffc107; --danger: #dc3545; --orange: #fd7e14;
+        --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+        --accent-blue: #00a3e0;
+      }
+      
+      body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem;
+        background-color: #f0f2f5; color: var(--dark); line-height: 1.6;
+      }
+
+      /* Navegación y Encabezado */
+      .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+      .btn-back { color: var(--gray); font-weight: 600; text-decoration: none; transition: color 0.2s; font-size: 0.9rem; }
+      .btn-back:hover { color: var(--dark); text-decoration: underline; }
+      
+      /* Botones Profesionales */
+      .btn { 
+        padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: bold; 
+        text-decoration: none; font-size: 0.9rem; cursor: pointer; border: none; 
+        transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+        font-family: inherit;
+      }
+      .btn-success { background: var(--success); color: white; box-shadow: 0 4px 10px rgba(40, 167, 69, 0.2); }
+      .btn-warning { background: var(--orange); color: white; box-shadow: 0 4px 10px rgba(253, 126, 20, 0.2); }
+      .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+      .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+      /* Banners de Acción */
+      .action-banner { 
+        padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; 
+        display: flex; justify-content: space-between; align-items: center; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid transparent;
+      }
+      .banner-success { background-color: #eafaf1; color: #155724; border-color: #d1f2eb; }
+      .banner-warning { background-color: #fff8f1; color: #856404; border-color: #ffeeba; }
+
+      /* Tarjetas de Información */
+      .info-card { background: white; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 1.5rem; overflow: hidden; }
+      .card-header { background: var(--light); padding: 0.8rem 1.5rem; border-bottom: 1px solid var(--border); border-left: 4px solid var(--accent-blue); }
+      .card-header h2 { font-size: 0.85rem; margin: 0; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
+      .card-body { padding: 1.5rem; }
+
+      .info-row { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; margin-bottom: 0.8rem; border-bottom: 1px solid #f8f9fa; padding-bottom: 0.5rem; }
+      .label { font-weight: 700; color: #555; font-size: 0.9rem; }
+      
+      .badge { display: inline-block; padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; border: 1px solid #ddd; }
+      .badge-info { background: #e7f3f8; color: var(--primary); border-color: var(--primary); }
+      .badge-warning { background: #fff8f1; color: var(--orange); border-color: var(--orange); }
+      .badge-success { background: #eafaf1; color: var(--success); border-color: var(--success); }
+
+      /* Bloques de texto largo */
+      .text-preview { 
+        white-space: pre-wrap; margin: 0; font-family: inherit; font-size: 0.95rem; 
+        background: #fdfdfd; padding: 1rem; border-left: 4px solid var(--accent-blue); 
+        border-radius: 4px; color: #444;
+      }
+
+      .total-amount { font-size: 1.5rem; color: var(--primary); font-weight: 800; }
+
+      /* Bitácora */
+      .log-item { padding: 1rem 0; border-bottom: 1px solid #f1f1f1; }
+      .log-item:last-child { border-bottom: none; }
+      .log-meta { display: flex; justify-content: space-between; color: var(--gray); font-size: 0.85rem; margin-bottom: 0.4rem; }
+      .log-action { font-weight: 800; color: var(--primary); background: #e7f3f8; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; }
+
+      @media (max-width: 600px) { 
+        .info-row { grid-template-columns: 1fr; } 
+        .action-banner { flex-direction: column; text-align: center; gap: 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <nav class="top-nav">
+      <a href="{% url 'service_purchases:unit_requests' %}" class="btn-back">← Volver al listado</a>
+      
+      <div>
+        {% if spr.status == "DRAFT" or spr.status == "REQUEST_CHANGES" %}
+          <a href="{% url 'service_purchases:edit_service_request' spr.pk %}" class="btn btn-outline">✏️ Editar solicitud</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    {% if spr.status == "APPROVED" %}
+      <div class="action-banner banner-success">
+        <div>
+          <p><strong>✨ Solicitud Lista para Pago</strong></p>
+          <small>Esta solicitud ha sido aprobada. Ya puede registrar la gestión de pago.</small>
+        </div>
+        <form method="post" style="margin: 0;">
+          {% csrf_token %}
+          <button type="submit" name="action" value="request_payment" class="btn btn-success">
+            <span>💰</span> Solicitar Pago
+          </button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if spr.status == "REQUEST_CHANGES" %}
+      <div class="action-banner banner-warning">
+        <div>
+          <p><strong>⚠️ Cambios solicitados</strong></p>
+          <small>Se han solicitado correcciones. Revise la bitácora al final para ver el motivo.</small>
+        </div>
+        <a href="{% url 'service_purchases:edit_service_request' spr.pk %}" class="btn btn-warning">
+          <span>✏️</span> Corregir solicitud ahora
+        </a>
+      </div>
+    {% endif %}
+    
+
+    <div style="margin-bottom: 2rem;">
+      <h1 style="color: var(--primary); margin: 0;">Solicitud #{{ spr.pk }}</h1>
+      <small style="color: var(--gray);">Unidad ejecutora: <strong>{{ unit.name }}</strong></small>
+    </div>
+
+    <div class="info-card">
+      <div class="card-header"><h2>Información del Trámite</h2></div>
+      <div class="card-body">
+        <div class="info-row">
+            <div class="label">Estado Actual</div>
+            <div>
+              <span class="badge 
+                {% if spr.status == 'REQUEST_CHANGES' %}badge-warning
+                {% elif spr.status == 'APPROVED' or spr.status == 'PAYMENT_REQUESTED' or spr.status == 'PAYMENT_PROCESSED' %}badge-success
+                {% else %}badge-info{% endif %}">
+                {{ spr.get_status_display|default:spr.status }}
+              </span>
+            </div>
+        </div>
+        <div class="info-row">
+            <div class="label">Proveedor</div>
+            <div style="font-weight: 600; font-size: 1.05rem;">{{ spr.supplier.trade_name|default:spr.supplier.legal_name }}</div>
+        </div>
+        <div class="info-row">
+            <div class="label">Cédula / ID</div>
+            <div style="font-family: monospace;">{{ spr.supplier.id_number }}</div>
+        </div>
+        <div class="info-row">
+            <div class="label">Categoría</div>
+            <div>{{ spr.category.name|default:"—" }}</div>
+        </div>
+        <div class="info-row">
+            <div class="label">Número de orden</div>
+            <div>{{ spr.purchase_order_number|default:"—" }}</div>
+        </div>
+        <div class="info-row">
+            <div class="label">Fecha de creación</div>
+            <div>{{ spr.created_at|date:"d/m/Y H:i" }}</div>
+        </div>
+        <div class="info-row">
+            <div class="label">Última actualización</div>
+            <div>{{ spr.updated_at|date:"d/m/Y H:i" }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="card-header"><h2>Detalle Técnico</h2></div>
+      <div class="card-body">
+        <div class="label" style="margin-bottom: 0.5rem;">Descripción del servicio:</div>
+        <div class="text-preview">{{ spr.description }}</div>
+        
+        <div class="label" style="margin-top: 1.5rem; margin-bottom: 0.5rem;">Justificación técnica:</div>
+        <div class="text-preview">{{ spr.justification }}</div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="card-header"><h2>Resumen Económico</h2></div>
+      <div class="card-body">
+        <div class="info-row">
+          <div class="label">Monto Total</div>
+          <div class="total-amount">₡{{ spr.total|floatformat:2 }}</div>
+        </div>
+        <div class="info-row">
+          <div class="label">Subtotal</div>
+          <div>₡{{ spr.subtotal|floatformat:2 }}</div>
+        </div>
+        <div class="info-row" style="border: none;">
+          <div class="label">IVA (2%)</div>
+          <div style="color: var(--gray);">₡{{ spr.tax_amount|floatformat:2 }} incluidos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="card-header"><h2>Bitácora de Eventos</h2></div>
+      <div class="card-body">
+        {% if logs %}
+          {% for log in logs %}
+            <div class="log-item">
+              <div class="log-meta">
+                <span><span class="log-action">{{ log.action }}</span> · <strong>{{ log.actor.get_full_name|default:log.actor.username|default:"SYSTEM" }}</strong></span>
+                <span>{{ log.created_at|date:"d/m/Y H:i" }}</span>
+              </div>
+              {% if log.note %}<div style="margin-top:0.4rem; font-size: 0.95rem; color: #444; background: #fffbe6; padding: 8px; border-radius: 4px; border: 1px solid #ffe58f;">{{ log.note }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="muted" style="text-align: center; color: var(--gray); padding: 1rem;">No hay registros históricos.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+        SIFEUCR — Federación de Estudiantes de la Universidad de Costa Rica
+    </footer>
+
+  </body>
+</html>

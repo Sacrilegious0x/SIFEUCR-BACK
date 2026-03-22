@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitudes de Proveedores · SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73; --success: #28a745; 
+        --info: #17a2b8; --warning: #ffc107; --danger: #dc3545; 
+        --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+      }
+      
+      body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem;
+        color: var(--dark); background-color: #f0f2f5; 
+      }
+      
+      /* Header */
+      .header-flex { 
+        display: flex; justify-content: space-between; align-items: flex-end; 
+        margin-bottom: 2rem; border-bottom: 3px solid var(--primary); padding-bottom: 1rem;
+      }
+      h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+      
+      .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+      .btn-home { color: var(--gray); font-weight: 600; text-decoration: none; font-size: 0.95rem; }
+      .btn-home:hover { color: var(--dark); text-decoration: underline; }
+
+      .btn-new { 
+        background-color: var(--success); color: white; padding: 0.7rem 1.2rem; 
+        border-radius: 8px; text-decoration: none; font-weight: bold; 
+        box-shadow: 0 4px 6px rgba(40, 167, 69, 0.2); transition: all 0.2s;
+      }
+      .btn-new:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+      /* Search Row */
+      .search-card { background: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+      .search-form { display: flex; gap: 0; max-width: 600px; }
+      .search-input { flex-grow: 1; padding: 0.75rem 1rem; border: 2px solid #ddd; border-radius: 8px 0 0 8px; outline: none; }
+      .search-input:focus { border-color: var(--primary); }
+      .search-btn { background: var(--primary); color: white; border: none; padding: 0 1.5rem; border-radius: 0 8px 8px 0; cursor: pointer; font-weight: 600; }
+
+      /* Table Styles */
+      .table-card { background: white; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; }
+      .table-responsive { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th { background: var(--light); color: var(--primary); text-align: left; padding: 1rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #eee; }
+      td { padding: 1rem; border-bottom: 1px solid #f1f1f1; font-size: 0.95rem; vertical-align: middle; }
+      tr:hover { background-color: #f9fbff; }
+
+      /* Badges */
+      .badge { 
+        padding: 4px 10px; border-radius: 50px; font-size: 0.7rem; font-weight: bold; 
+        text-transform: uppercase; border: 1px solid #ddd; display: inline-block;
+      }
+      .status-pending { color: #b45309; border-color: #fde68a; background: #fff4e5; }
+      .status-approved { color: #065f46; border-color: #a7f3d0; background: #ecfdf5; }
+      .status-draft { color: var(--gray); border-color: var(--border); background: var(--light); }
+
+      .id-link { font-weight: bold; color: var(--primary); text-decoration: none; }
+      .id-link:hover { text-decoration: underline; }
+      .muted-text { color: var(--gray); font-size: 0.85rem; }
+
+      /* Pagination */
+      .pager { margin-top: 2rem; display: flex; justify-content: center; align-items: center; gap: 1.5rem; }
+      .pager a { text-decoration: none; color: var(--primary); font-weight: bold; padding: 0.5rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: white; }
+      .pager a:hover { background: var(--primary); color: white; }
+    </style>
+  </head>
+  <body>
+
+    <div class="header-flex">
+      <h1>Solicitudes de Proveedores</h1>
+      <div class="nav-links">
+        <a href="/home/" class="btn-home">Volver al Inicio</a>
+        <a href="/suppliers/new/" class="btn-new">+ Inscribir Proveedor</a>
+      </div>
+    </div>
+
+    <div class="search-card">
+      <form method="get" class="search-form">
+        <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nombre, cédula o usuario..." class="search-input">
+        <button type="submit" class="search-btn">Filtrar</button>
+      </form>
+      {% if q %}
+        <div class="muted-text" style="margin-top: 10px;">
+            Resultados para: "<strong>{{ q }}</strong>" | <a href="?" style="color:var(--danger)">Limpiar filtros</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Estado</th>
+              <th>Proveedor</th>
+              <th>Solicitante</th>
+              <th>Unidad ejecutora</th>
+              <th>Fecha Creación</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in page_obj.object_list %}
+              <tr>
+                <td><a href="{% url 'suppliers:change_request_detail' r.id %}" class="id-link">#{{ r.id }}</a></td>
+                <td>
+                  <span class="badge 
+                    {% if r.status == 'PENDING' or 'revisión' in r.status|lower %}status-pending
+                    {% elif r.status == 'APPROVED' or 'aprobada' in r.status|lower %}status-approved
+                    {% else %}status-draft{% endif %}">
+                    {{ r.status }}
+                  </span>
+                </td>
+                <td>
+                  <div style="font-weight: 600;">{{ r.draft.trade_name|default:r.draft.legal_name }}</div>
+                  <div class="muted-text" style="font-size: 0.8rem;">Cédula: {{ r.draft.id_number }}</div>
+                </td>
+                <td>
+                  <div class="muted-text">{{ r.draft.created_by.username|default:"—" }}</div>
+                </td>
+                <td>
+                  <div class="muted-text">
+                    {% if r.executing_unit %}
+                      {{ r.executing_unit.acronym|default:r.executing_unit.name }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </div>
+                </td>
+                <td class="muted-text nowrap">
+                  {{ r.created_at|date:"d/m/Y H:i" }}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" style="padding: 3rem; text-align: center; color: var(--gray);">
+                  No hay solicitudes de proveedores registradas.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="pager">
+      {% if page_obj.has_previous %}
+        <a href="?q={{ q|urlencode }}&page={{ page_obj.previous_page_number }}">← Anterior</a>
+      {% endif %}
+      <span class="muted-text">Página <strong>{{ page_obj.number }}</strong> de {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?q={{ q|urlencode }}&page={{ page_obj.next_page_number }}">Siguiente →</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+      SIFEUCR · Sistema de Gestión de Proveedores
+    </footer>
+
+  </body>
+</html>

@@ -1,0 +1,24 @@
+$kind: http-request
+name: Supplier - Details
+description: |
+  Detalle de un proveedor aprobado.
+
+  Requiere:
+  - `supplierId` (env) o reemplazarlo en la URL.
+
+  Respuesta:
+  - Campos del proveedor
+  - `hacienda_payload` (dict) cuando Hacienda responde
+  - `hacienda_error` (string) si Hacienda falla
+url: "{{baseUrl}}/suppliers/3/details"
+method: GET
+headers:
+  Authorization: Bearer {{accessToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 1010

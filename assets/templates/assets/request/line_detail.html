@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Ítem Propuesto · SIFEUCR</title>
+    <style>
+        :root {
+            --primary: #006699; --primary-hover: #004d73; --primary-light: #e7f3f8;
+            --accent-blue: #00a3e0; --success: #28a745; --danger: #dc3545;
+            --light: #f4f7f6; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+            --warning-bg: #fff9db; --warning-border: #ffe066; --warning-text: #856404;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem;
+            background-color: #f0f2f5; color: var(--dark); line-height: 1.6;
+        }
+
+        /* Enlaces de navegación */
+        .btn-back { display: inline-block; margin-bottom: 1.5rem; color: var(--gray); text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: color 0.2s; }
+        .btn-back:hover { color: var(--primary); }
+
+        /* Alerta de Error (Presupuesto u otros) */
+        .error-alert {
+            background-color: #fff5f5;
+            color: #c53030;
+            border: 1px solid #feb2b2;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(197, 48, 48, 0.1);
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* Tarjeta Principal */
+        .asset-card { 
+            background: white; border-radius: 12px; border: 1px solid var(--border); 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; 
+        }
+        .card-header { 
+            background: var(--light); padding: 1.5rem; border-bottom: 1px solid var(--border);
+            border-top: 5px solid var(--accent-blue);
+        }
+        .card-header h1 { margin: 0; font-size: 1.4rem; color: var(--primary); }
+        .card-header p { margin: 5px 0 0; font-size: 0.85rem; color: var(--gray); }
+
+        .card-body { padding: 2rem; }
+
+        /* Cuadrícula de Datos */
+        .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        .spec-item label { display: block; font-size: 0.7rem; font-weight: 800; color: var(--gray); text-transform: uppercase; margin-bottom: 5px; }
+        .spec-item span { font-size: 1.1rem; font-weight: 600; color: var(--dark); }
+
+        /* Cuadro de descripción */
+        .description-box { 
+            background: var(--primary-light); padding: 1.2rem; border-radius: 8px; 
+            border-left: 4px solid var(--accent-blue); margin-bottom: 2rem;
+        }
+        .description-box h3 { margin: 0 0 8px 0; font-size: 0.85rem; text-transform: uppercase; color: var(--primary); }
+
+        /* Advertencia de Reserva */
+        .disclaimer-box {
+            background-color: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            text-align: justify;
+        }
+
+        /* Contenedor de Acciones */
+        .actions-container { 
+            background: #f8f9fa; padding: 2rem 1.5rem; border-radius: 10px; 
+            border: 1px solid var(--border); text-align: center;
+        }
+        .actions-container p { margin-bottom: 1.5rem; font-weight: 600; color: var(--primary); }
+        
+        .btn-group { display: flex; justify-content: center; gap: 1rem; }
+        .btn { 
+            padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: bold; 
+            cursor: pointer; border: none; transition: all 0.2s; font-family: inherit;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        
+        .status-badge {
+            display: inline-block; padding: 0.5rem 1.2rem; border-radius: 20px;
+            background: #e9ecef; color: var(--gray); font-weight: bold; font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .spec-grid { grid-template-columns: 1fr; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    {% if line.asset_request.id %}
+        <a href="{% url 'asset_purchases:request_detail' line.asset_request.id %}" class="btn-back">
+            ← Volver a la solicitud #{{ line.asset_request.id }}
+        </a>
+    {% else %}
+        <a href="{% url 'asset_purchases:unit_requests' %}" class="btn-back">
+            ← Volver a mis solicitudes
+        </a>
+    {% endif %}
+
+    {% if error %}
+    <div class="error-alert">
+        <span style="font-size: 1.5rem;">⚠️</span>
+        <div>
+            <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Atención Presupuestaria</div>
+            {{ error }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="asset-card">
+        <div class="card-header">
+            <h1>Propuesta: {{ line.annual_asset.name }}</h1>
+            <p>Unidad Solicitante: <strong>{{ line.asset_request.unit.name }}</strong></p>
+        </div>
+
+        <div class="card-body">
+            <div class="spec-grid">
+                <div class="spec-item">
+                    <label>Cantidad Solicitada</label>
+                    <span>{{ line.quantity }} unidades</span>
+                </div>
+                <div class="spec-item">
+                    <label>Año de Ejecución</label>
+                    <span>{{ line.annual_asset.year }}</span>
+                </div>
+                <div class="spec-item">
+                    <label>Precio Unitario (Est.)</label>
+                    <span style="color: var(--primary);">₡{{ line.annual_asset.estimated_unit_price|floatformat:0 }}</span>
+                </div>
+                <div class="spec-item">
+                    <label>Total a Reservar</label>
+                    <span style="color: var(--success);">₡{{ line.total_price|floatformat:0 }}</span>
+                </div>
+            </div>
+
+            <div class="description-box">
+                <h3>Ficha Técnica del Catálogo</h3>
+                <p style="margin: 0; font-size: 0.95rem; color: #444;">
+                    {{ line.annual_asset.description|default:"Sin especificaciones técnicas registradas." }}
+                </p>
+            </div>
+
+            {% if line.status == line.SEND_TO_UNIT %}
+                <div class="disclaimer-box">
+                    <strong>⚠️ RESERVA AUTOMÁTICA:</strong>
+                    Al confirmar la aceptación, el sistema deducirá temporalmente <strong>₡{{ line.total_price|floatformat:0 }}</strong> del presupuesto disponible de su unidad para asegurar la compra del activo. Este monto se ajustará automáticamente cuando se liquide la factura final.
+                </div>
+
+                <div class="actions-container">
+                    <p>¿Desea proceder con la aceptación de este activo?</p>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="btn-group">
+                            <button type="submit" name="action" value="accept_line" class="btn btn-success">
+                                ✓ Confirmar y Aceptar
+                            </button>
+                            <button type="submit" name="action" value="reject_line" class="btn btn-danger">
+                                ✕ Rechazar Ítem
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 2rem; border-top: 1px dashed var(--border);">
+                    <span class="info-label" style="display: block; margin-bottom: 10px;">Estado de la Línea:</span>
+                    <span class="status-badge">{{ line.get_status_display }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+        SIFEUCR — Sistema de Gestión de Activos · 2026
+    </footer>
+
+</body>
+</html>

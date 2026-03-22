@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión · SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699;
+        --dark: #343a40;
+        --error: #b00020;
+        --bg: #f4f7f6;
+      }
+
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+      }
+
+      .login-container {
+        background: white;
+        width: 100%;
+        max-width: 400px;
+        padding: 2.5rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0;
+        color: var(--primary);
+        font-size: 2.2rem;
+        letter-spacing: 2px;
+        font-weight: 800;
+      }
+
+      .subtitle {
+        color: #666;
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+      }
+
+      /* Estilizado del form.as_p de Django */
+      form p {
+        text-align: left;
+        margin-bottom: 1.2rem;
+      }
+
+      form label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--dark);
+      }
+
+      form input {
+        width: 100%;
+        padding: 0.8rem;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-sizing: border-box; /* Importante para el ancho 100% */
+        font-size: 1rem;
+        transition: border-color 0.2s;
+      }
+
+      form input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 102, 153, 0.1);
+      }
+
+      button {
+        width: 100%;
+        padding: 0.8rem;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 1rem;
+        transition: background 0.2s;
+      }
+
+      button:hover {
+        background-color: #004d73;
+      }
+
+      .error-box {
+        background-color: #fdecea;
+        color: var(--error);
+        padding: 0.8rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        border: 1px solid rgba(176, 0, 32, 0.1);
+      }
+
+      .next-msg {
+        background-color: #e7f3f5;
+        color: #005662;
+        padding: 0.6rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        font-size: 0.85rem;
+      }
+
+      footer {
+        margin-top: 2rem;
+        font-size: 0.75rem;
+        color: #999;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="login-container">
+      <h1>SIFEUCR</h1>
+      <p class="subtitle">Gestión de Compras de Servicios</p>
+
+      {% if form.errors %}
+        <div class="error-box">
+          <strong>Error:</strong> Usuario o contraseña incorrectos.
+        </div>
+      {% endif %}
+
+      {% if next %}
+        <div class="next-msg">
+          Debes iniciar sesión para acceder a esta sección.
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Entrar al Sistema</button>
+      </form>
+
+      <footer>
+        &copy; {% now "Y" %} — Federación de Estudiantes de la Universidad de Costa Rica
+      </footer>
+    </div>
+  </body>
+</html>

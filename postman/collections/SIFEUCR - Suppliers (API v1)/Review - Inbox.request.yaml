@@ -1,0 +1,22 @@
+$kind: http-request
+description: |
+  Bandeja de entrada de revisión (solo finanzas).
+
+  Query params:
+  - `q`: búsqueda
+
+  Respuestas comunes:
+  - `200`: usuario con rol finanzas
+  - `403`: usuario sin permisos
+url: "{{baseUrl}}/suppliers/review_inbox"
+method: GET
+headers:
+  Authorization: "Bearer {{accessToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200 or 403', function () {
+        pm.expect([200, 403]).to.include(pm.response.code);
+      });
+    language: text/javascript
+order: 1400

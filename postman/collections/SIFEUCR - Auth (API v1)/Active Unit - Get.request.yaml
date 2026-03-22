@@ -1,0 +1,35 @@
+$kind: http-request
+description: |
+  Devuelve unidad activa actual y lista de unidades disponibles.
+
+  Env vars requeridas:
+  - accessToken
+
+  Side effects:
+  - setea unitIdCandidate (primera unidad disponible o la activa)
+url: "{{baseUrl}}/auth/active-unit/"
+method: GET
+headers:
+  Authorization: Bearer {{accessToken}}
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Status 200', function () {
+        pm.response.to.have.status(200);
+      });
+
+      const json = pm.response.json();
+
+      pm.test('Has units list', function () {
+        pm.expect(json).to.have.property('units');
+        pm.expect(json.units).to.be.an('array');
+      });
+
+      const candidate = (json.active_unit && json.active_unit.id) ||
+      (json.units[0] && json.units[0].id);
+
+      if (candidate) {
+        pm.environment.set('unitIdCandidate', candidate);
+      }
+    language: text/javascript
+order: 5000

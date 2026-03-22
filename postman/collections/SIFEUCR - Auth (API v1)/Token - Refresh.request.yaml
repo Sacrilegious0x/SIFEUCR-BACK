@@ -1,0 +1,33 @@
+$kind: http-request
+description: |
+  Renueva el access token usando refresh.
+
+  Env vars requeridas:
+  - refreshToken
+
+  Side effects:
+  - actualiza accessToken
+url: "{{baseUrl}}/auth/token/refresh/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refresh": "{{refreshToken}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () {
+        pm.response.to.have.status(200);
+      });
+      const json = pm.response.json();
+      pm.test('Has new access token', function () {
+        pm.expect(json).to.have.property('access');
+        pm.expect(String(json.access)).to.not.be.empty;
+      });
+      pm.environment.set('accessToken', json.access);
+    language: text/javascript
+order: 2000

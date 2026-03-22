@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado del Presupuesto · SIFEUCR</title>
+    <style>
+        :root {
+            --primary: #006699; --primary-dark: #004466; --primary-light: #e7f3f8;
+            --success: #28a745; --warning: #ffc107; --danger: #dc3545;
+            --light: #f4f7f6; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem;
+            background-color: #f0f2f5; color: var(--dark);
+        }
+
+        /* Navegación */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .btn-back { color: var(--gray); font-weight: 600; text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+        .btn-back:hover { color: var(--primary); }
+
+        header h1 { color: var(--primary); margin: 0; font-size: 2.2rem; }
+        .unit-info { color: var(--gray); margin-bottom: 2rem; display: block; font-size: 1.1rem; }
+
+        /* Resumen Anual Consolidado */
+        .annual-summary {
+            background: white; padding: 1.2rem 2rem; border-radius: 12px;
+            border: 1px solid var(--border); margin-bottom: 2.5rem;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        /* Grid de Categorías */
+        .semester-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 2rem; margin-bottom: 3rem;
+        }
+
+        .category-card {
+            background: white; border-radius: 16px; border: 1px solid var(--border);
+            overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .category-card:hover { transform: translateY(-4px); }
+
+        .card-header {
+            padding: 1.2rem 1.5rem; background: var(--light);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .card-header span { font-size: 1.5rem; }
+        .card-header h3 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+
+        .card-body { padding: 1.5rem; }
+
+        /* Escalera de Montos */
+        .comparison { display: flex; flex-direction: column; gap: 0.8rem; }
+        
+        .monto-box { padding: 1rem; border-radius: 10px; border: 1px solid transparent; }
+        
+        /* Estilos específicos por nivel */
+        .monto-box.annual { background: #fafafa; border: 1px dashed var(--border); }
+        .monto-box.assigned { background: var(--primary-light); border: 1px solid #d1e9f0; }
+        .monto-box.available { background: #f0fff4; border: 1px solid #c6f6d5; }
+
+        .monto-label { display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--gray); letter-spacing: 0.5px; }
+        .monto-value { font-size: 1.5rem; font-weight: 800; display: block; margin-top: 4px; }
+        
+        .annual .monto-value { color: var(--secondary); font-size: 1.2rem; }
+        .assigned .monto-value { color: var(--primary); }
+        .available .monto-value { color: var(--success); }
+
+        /* Texto de Estado */
+        .status-footer { 
+            margin-top: 1.5rem; padding-top: 1rem; 
+            border-top: 1px solid #eee; text-align: right; 
+        }
+        .percentage-badge {
+            background: var(--primary-light); color: var(--primary);
+            padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 0.85rem;
+        }
+
+        .alert-info {
+            background: #fff9db; padding: 1.5rem; border-radius: 12px;
+            border: 1px solid #ffe066; color: #856404; font-size: 0.9rem;
+            line-height: 1.5; margin-top: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .annual-summary { flex-direction: column; text-align: center; gap: 10px; }
+            .semester-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <a href="{% url 'home' %}" class="btn-back">← Volver al Dashboard</a>
+        <span style="font-weight: bold; color: var(--primary); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">
+            Control Financiero {{ anual_budget.year }}
+        </span>
+    </nav>
+
+    <header>
+        <h1>Estado del Presupuesto</h1>
+        <span class="unit-info">Unidad: <strong>{{ unit.name }}</strong></span>
+    </header>
+
+    <div class="annual-summary">
+        <span style="color: var(--gray); font-weight: 600;">Presupuesto Total Asignado del Año:</span>
+        <strong style="font-size: 1.4rem; color: var(--primary-dark);">₡ {{ anual_ammount|floatformat:2 }}</strong>
+    </div>
+
+    
+
+    <div class="semester-grid">
+        
+        <div class="category-card">
+            <div class="card-header"><span>🛠️</span> <h3>Servicios Externos</h3></div>
+            <div class="card-body">
+                <div class="comparison">
+                    <div class="monto-box annual">
+                        <span class="monto-label">Presupuesto Anual</span>
+                        <span class="monto-value">₡ {{ anual_services_ammount|floatformat:2 }}</span>
+                    </div>
+                    <div class="monto-box assigned">
+                        <span class="monto-label">Cuota Semestral Actual</span>
+                        <span class="monto-value">₡ {{ semester_services_ammount|floatformat:2 }}</span>
+                    </div>
+                    <div class="monto-box available">
+                        <span class="monto-label">Saldo Disponible Real</span>
+                        <span class="monto-value">₡ {{ available_services_ammount|floatformat:2 }}</span>
+                    </div>
+                </div>
+                <div class="status-footer">
+                    <span class="percentage-badge">
+                        Queda el {% widthratio available_services_ammount semester_services_ammount 100 %}% de la cuota
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="card-header"><span>💻</span> <h3>Compra de Activos</h3></div>
+            <div class="card-body">
+                <div class="comparison">
+                    <div class="monto-box annual">
+                        <span class="monto-label">Presupuesto Anual</span>
+                        <span class="monto-value">₡ {{ anual_assets_ammount|floatformat:2 }}</span>
+                    </div>
+                    <div class="monto-box assigned">
+                        <span class="monto-label">Cuota Semestral Actual</span>
+                        <span class="monto-value">₡ {{ semester_assets_ammount|floatformat:2 }}</span>
+                    </div>
+                    <div class="monto-box available">
+                        <span class="monto-label">Saldo Disponible Real</span>
+                        <span class="monto-value">₡ {{ available_assets_ammount|floatformat:2 }}</span>
+                    </div>
+                </div>
+                <div class="status-footer">
+                    <span class="percentage-badge">
+                        Queda el {% widthratio available_assets_ammount semester_assets_ammount 100 %}% de la cuota
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="category-card">
+            <div class="card-header"><span>📦</span> <h3>Suministros</h3></div>
+            <div class="card-body">
+                <div class="comparison">
+                    <div class="monto-box annual">
+                        <span class="monto-label">Presupuesto Anual</span>
+                        <span class="monto-value">₡ {{ anual_supplies_ammount|floatformat:2 }}</span>
+                    </div>
+                    <div class="monto-box assigned">
+                        <span class="monto-label">Cuota Semestral Actual</span>
+                        <span class="monto-value">₡ {{ semester_supplies_ammount|floatformat:2 }}</span>
+                    </div>
+                    <div class="monto-box available">
+                        <span class="monto-label">Saldo Disponible Real</span>
+                        <span class="monto-value">₡ {{ available_supplies_ammount|floatformat:2 }}</span>
+                    </div>
+                </div>
+                <div class="status-footer">
+                    <span class="percentage-badge">
+                        Queda el {% widthratio available_supplies_ammount semester_supplies_ammount 100 %}% de la cuota
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="alert-info">
+        <strong>📚 Información de Control:</strong> 
+        El "Saldo Disponible Real" es la cantidad neta que su unidad puede comprometer hoy. 
+        Este monto se calcula restando del presupuesto semestral las facturas ya pagadas y las 
+        <strong>reservas</strong> de solicitudes que se encuentran actualmente en trámite de aprobación.
+    </div>
+
+    <footer style="margin-top: 4rem; text-align: center; padding: 2rem; color: var(--gray); font-size: 0.8rem;">
+        SIFEUCR — Federación de Estudiantes de la Universidad de Costa Rica
+    </footer>
+
+</body>
+</html>

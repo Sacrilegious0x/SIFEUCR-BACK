@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmar solicitud #{{ spr.pk }} · SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73; --success: #28a745;
+        --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+        --warning: #ffc107;
+      }
+      
+      body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem;
+        background-color: #f0f2f5; color: var(--dark); line-height: 1.6;
+      }
+
+      h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 1.5rem; border-bottom: 3px solid var(--primary); padding-bottom: 0.5rem; }
+
+      /* Alertas */
+      .error-box { background: #fdecea; color: #b00020; padding: 1rem; border-radius: 8px; border: 1px solid #f5c6cb; margin-bottom: 1.5rem; }
+
+      /* Tarjetas de Información */
+      .info-card { 
+        background: white; border-radius: 12px; border: 1px solid var(--border); 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 1.5rem; overflow: hidden;
+      }
+      .card-header { background: var(--light); padding: 0.8rem 1.5rem; border-bottom: 1px solid var(--border); }
+      .card-header h2 { font-size: 1rem; margin: 0; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+      .card-body { padding: 1rem 1.5rem; }
+
+      /* Filas de Datos */
+      .info-row { display: grid; grid-template-columns: 180px 1fr; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #f8f9fa; }
+      .info-row:last-child { border-bottom: none; }
+      .info-label { font-weight: 700; color: var(--gray); font-size: 0.9rem; }
+      
+      /* Bloques de Texto */
+      .text-block { background: #fdfdfd; padding: 1rem; border-left: 4px solid var(--primary); border-radius: 4px; margin-top: 0.5rem; font-style: italic; color: #444; }
+
+      /* Sección de Montos */
+      .montos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 0.5rem; }
+      .monto-item { background: white; padding: 1.2rem; border: 1px solid var(--border); border-radius: 8px; text-align: center; }
+      .monto-item.total { border-color: var(--primary); background: #f0f7ff; }
+      .monto-label { font-size: 0.75rem; text-transform: uppercase; color: var(--gray); font-weight: bold; margin-bottom: 5px; }
+      .monto-value { font-size: 1.4rem; font-weight: 800; color: var(--dark); }
+      .monto-item.total .monto-value { color: var(--primary); }
+
+      /* Acciones */
+      .action-bar { 
+        background: #e9ecef; padding: 1.5rem; border-radius: 12px; 
+        display: flex; justify-content: space-between; align-items: center; margin-top: 2.5rem;
+      }
+      .btn { 
+        padding: 0.8rem 1.8rem; border-radius: 8px; font-weight: bold; 
+        cursor: pointer; border: none; font-size: 1rem; transition: all 0.2s;
+        text-decoration: none; display: inline-flex; align-items: center;
+      }
+      .btn-edit { background: var(--warning); color: #333; }
+      .btn-edit:hover { background: #e0a800; transform: scale(1.02); }
+      .btn-submit { background: var(--success); color: white; box-shadow: 0 4px 10px rgba(40, 167, 69, 0.2); }
+      .btn-submit:hover { background: #218838; transform: scale(1.02); }
+
+      @media (max-width: 600px) {
+        .info-row { grid-template-columns: 1fr; }
+        .action-bar { flex-direction: column; gap: 1rem; }
+        .btn { width: 100%; justify-content: center; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <h1>Confirmar Solicitud #{{ spr.pk }}</h1>
+
+    {% if error %}
+      <div class="error-box">
+        <strong>⚠️ No se pudo procesar:</strong> {{ error }}
+      </div>
+    {% endif %}
+
+    <div class="info-card">
+      <div class="card-header"><h2>Datos del Proveedor</h2></div>
+      <div class="card-body">
+        <div class="info-row">
+          <div class="info-label">Proveedor:</div>
+          <div class="info-value"><strong>{{ spr.supplier.trade_name|default:spr.supplier.legal_name }}</strong></div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Cédula:</div>
+          <div class="info-value">{{ spr.supplier.id_number }}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Categoría:</div>
+          <div class="info-value">{{ spr.category.name|default:"No asignada" }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="card-header"><h2>Detalles de la Solicitud</h2></div>
+      <div class="card-body">
+        <div class="info-label">Descripción del servicio:</div>
+        <div class="text-block">{{ spr.description }}</div>
+        
+        <div class="info-label" style="margin-top: 1.5rem;">Justificación técnica:</div>
+        <div class="text-block">{{ spr.justification }}</div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="card-header"><h2>Desglose Económico</h2></div>
+      <div class="card-body">
+        <div class="montos-grid">
+          <div class="monto-item">
+            <div class="monto-label">Subtotal</div>
+            <div class="monto-value">₡{{ spr.subtotal|floatformat:2 }}</div>
+          </div>
+          <div class="monto-item">
+            <div class="monto-label">IVA (2%)</div>
+            <div class="monto-value">₡{{ spr.tax_amount|floatformat:2 }}</div>
+          </div>
+          <div class="monto-item total">
+            <div class="monto-label">Monto Total</div>
+            <div class="monto-value">₡{{ spr.total|floatformat:2 }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <span style="color: var(--gray); font-size: 0.9rem;">Revise los datos antes de enviar.</span>
+      <div style="display: flex; gap: 1rem;">
+        <form method="post" style="margin: 0;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="edit">
+          <button type="submit" class="btn btn-edit">✏️ Editar Datos</button>
+        </form>
+        
+        <form method="post" style="margin: 0;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="submit">
+          <button type="submit" class="btn btn-submit">🚀 Enviar Solicitud</button>
+        </form>
+      </div>
+    </div>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+        SIFEUCR — Universidad de Costa Rica
+    </footer>
+
+  </body>
+</html>

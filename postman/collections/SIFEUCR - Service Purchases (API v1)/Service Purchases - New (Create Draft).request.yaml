@@ -1,0 +1,47 @@
+$kind: http-request
+name: Service Purchases - New (Create Draft)
+description: |
+  Crea un borrador (draft) de solicitud de compra de servicio.
+
+  Requiere:
+  - `supplierId` (env)
+  - `serviceCategoryId` (env) o poner un número en el body
+
+  Respuestas comunes:
+  - `201`: draft creado
+  - `400`: validación/reglas de negocio
+  - `409`: no hay unidad activa
+  - `503`: Hacienda no disponible (timeout/conexión)
+
+  Side effects:
+  - Si responde 201, guarda `servicePurchaseRequestId`.
+url: "{{baseUrl}}/service_purchases/new/2/"
+method: POST
+headers:
+  Authorization: Bearer {{accessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "category_id": {{serviceCategoryId}},
+      "description": "Servicio de ejemplo",
+      "justification": "Justificación de ejemplo",
+      "subtotal": "1000.00"
+    }
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Status 201/400/409/503', function () {
+        pm.expect([201, 400, 409, 503]).to.include(pm.response.code);
+      });
+
+
+      if (pm.response.code === 201) {
+        var json = pm.response.json();
+        if (json && json.service_request_id) {
+          pm.environment.set('servicePurchaseRequestId', json.service_request_id);
+        }
+      }
+    language: text/javascript
+order: 1010

@@ -1,0 +1,44 @@
+$kind: http-request
+name: Supplier - New (Create Request)
+description: |
+  Crea una solicitud de inscripción de proveedor (CREATE).
+
+  Notas:
+  - Valida contra Hacienda; puede devolver `400`.
+  - La app requiere seleccionar al menos una categoría.
+
+  Side effects:
+  - Si responde `201`, guarda `supplierChangeRequestId`.
+url: "{{baseUrl}}/suppliers/new"
+method: POST
+headers:
+  Authorization: Bearer {{accessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "legal_name": "Proveedor Ejemplo S.A.",
+      "trade_name": "Proveedor Ejemplo",
+      "id_number": "107240019",
+      "province": "SAN JOSÉ",
+      "iban": "CR05015202001026284066",
+      "email": "contacto@proveedor.com",
+      "phone_number": "88887777",
+      "category_ids": [1, 2]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201 (ok) or 400 (validation/Hacienda)', function () {
+        pm.expect([201, 400]).to.include(pm.response.code);
+      });
+
+      if (pm.response.code === 201) {
+        var json = pm.response.json();
+        if (json && json.change_request_id) {
+          pm.environment.set('supplierChangeRequestId', json.change_request_id);
+        }
+      }
+    language: text/javascript
+order: 1030

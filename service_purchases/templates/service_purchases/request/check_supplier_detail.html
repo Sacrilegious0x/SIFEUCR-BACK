@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datos del proveedor · {{ supplier.trade_name }}</title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73; --success: #28a745;
+        --warning: #fcf8e3; --warning-border: #8a6d3b; --danger: #dc3545;
+        --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #e0e0e0;
+      }
+      
+      body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem;
+        background-color: #f0f2f5; color: var(--dark); line-height: 1.6;
+      }
+
+      h1 { color: var(--primary); font-size: 2rem; margin-bottom: 0.5rem; }
+      
+      /* Alerta de advertencia */
+      .alert-warning {
+        background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba;
+        padding: 1.2rem; border-radius: 8px; margin-bottom: 2rem;
+        display: flex; align-items: flex-start; gap: 12px;
+      }
+      .alert-warning strong { color: #664d03; }
+
+      /* Tarjetas de Información */
+      .info-card { 
+        background: white; border-radius: 12px; border: 1px solid var(--border); 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 1.5rem; overflow: hidden;
+      }
+      .card-header { 
+        background: var(--light); padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .card-header h2 { font-size: 1.1rem; margin: 0; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+      .card-body { padding: 0.5rem 1.5rem; }
+
+      /* Filas de Datos */
+      .info-row { 
+        display: grid; grid-template-columns: 220px 1fr; gap: 1rem; 
+        padding: 1rem 0; border-bottom: 1px solid #f1f1f1; 
+      }
+      .info-row:last-child { border-bottom: none; }
+      .info-label { font-weight: 700; color: var(--gray); font-size: 0.9rem; }
+      .info-value { font-weight: 500; color: var(--dark); }
+
+      /* Hacienda Styles */
+      .hacienda-status { border-left: 5px solid var(--primary); }
+      .badge { 
+        display: inline-block; padding: 4px 12px; border-radius: 50px; 
+        font-size: 0.8rem; font-weight: bold; text-transform: uppercase;
+      }
+      .badge.yes { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+      .badge.no { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+      /* Acciones */
+      .actions { 
+        display: flex; gap: 1rem; margin-top: 2.5rem; padding-top: 1.5rem; 
+        border-top: 2px solid var(--border); flex-wrap: wrap;
+      }
+      .btn { 
+        padding: 0.8rem 1.8rem; border-radius: 8px; font-weight: bold; 
+        text-decoration: none; cursor: pointer; border: none; font-size: 1rem;
+        display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s;
+      }
+      .btn-primary { background: var(--success); color: white; box-shadow: 0 4px 10px rgba(40, 167, 69, 0.2); }
+      .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(40, 167, 69, 0.3); }
+      
+      .btn-secondary { background: #007bff; color: white; }
+      .btn-secondary:hover { background: #0056b3; }
+      
+      .btn-cancel { background: white; color: var(--gray); border: 1px solid #ccc; }
+      .btn-cancel:hover { background: #f1f1f1; }
+
+      @media (max-width: 600px) {
+        .info-row { grid-template-columns: 1fr; gap: 4px; }
+        .btn { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <h1>Confirmar Proveedor</h1>
+    
+    <div class="alert-warning">
+      <span>⚠️</span>
+      <div>
+        <strong>Verifique que los datos sean correctos.</strong> Es responsabilidad del solicitante contactar al proveedor para coordinar la cotización y detalles técnicos.
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="card-header"><h2>Información General</h2></div>
+      <div class="card-body">
+        <div class="info-row">
+          <div class="info-label">Nombre Comercial:</div>
+          <div class="info-value" style="font-size: 1.2rem; color: var(--primary);">{{ supplier.trade_name }}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Razón Social:</div>
+          <div class="info-value">{{ supplier.legal_name }}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Cédula / ID:</div>
+          <div class="info-value" style="font-family: monospace; font-size: 1.1rem;">{{ supplier.id_number }}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Provincia:</div>
+          <div class="info-value">📍 {{ supplier.province }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card hacienda-status">
+      <div class="card-header"><h2>Situación Tributaria (Hacienda)</h2></div>
+      <div class="card-body">
+        {% if hacienda_error %}
+          <div class="info-row">
+            <div class="info-label">Consulta:</div>
+            <div class="info-value" style="color: var(--danger);">{{ hacienda_error }}</div>
+          </div>
+        {% else %}
+          <div class="info-row">
+            <div class="info-label">Régimen:</div>
+            <div class="info-value">{{ hacienda.descripcion_regimen }}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Estado:</div>
+            <div class="info-value">{{ hacienda.estado }}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">¿Moroso?</div>
+            <div class="info-value">
+              {% if hacienda.moroso == "NO" %}
+                <span class="badge yes">Al día</span>
+              {% else %}
+                <span class="badge no">SÍ: {{ hacienda.moroso }}</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">¿Omiso?</div>
+            <div class="info-value">
+              {% if hacienda.omiso == "NO" %}
+                <span class="badge yes">No</span>
+              {% else %}
+                <span class="badge no">SÍ</span>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="card-header"><h2>Contacto y Pago</h2></div>
+      <div class="card-body">
+        <div class="info-row">
+          <div class="info-label">Correo Electrónico:</div>
+          <div class="info-value">✉️ {{ supplier.email }}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Teléfono:</div>
+          <div class="info-value">📞 {{ supplier.phone_number|default:"—" }}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Cuenta IBAN:</div>
+          <div class="info-value" style="font-family: monospace; background: #f8f9fa; padding: 4px 8px; border-radius: 4px;">
+            {{ supplier.iban }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a href="{% url 'service_purchases:new_service_request' supplier.id %}" class="btn btn-primary">
+        Confirmar e Iniciar Solicitud
+      </a>
+      <a href="/suppliers/{{ supplier.id }}/edit/" class="btn btn-secondary">
+        Editar Proveedor
+      </a>
+      <a href="{% url 'service_purchases:new_request_supplier_picker' %}" class="btn btn-cancel">
+        Volver a la lista
+      </a>
+    </div>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+        SIFEUCR — Verificación de seguridad institucional
+    </footer>
+
+  </body>
+</html>

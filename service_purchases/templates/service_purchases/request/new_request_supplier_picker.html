@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva solicitud · Elegir proveedor — SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73; --success: #28a745;
+        --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+      }
+      
+      body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        max-width: 1200px; margin: 0 auto; padding: 2rem 1rem;
+        background-color: #f0f2f5; color: var(--dark);
+      }
+
+      /* Encabezado */
+      .header-section { margin-bottom: 2rem; border-bottom: 3px solid var(--primary); padding-bottom: 1rem; }
+      h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+      .step-indicator { color: var(--gray); font-size: 0.9rem; margin-top: 5px; font-weight: 500; text-transform: uppercase; }
+
+      /* Filtros en Card */
+      .filter-card { 
+        background: white; padding: 1.5rem; border-radius: 12px; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid var(--border);
+        margin-bottom: 2rem; 
+      }
+      .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; align-items: end; }
+      
+      label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--gray); margin-bottom: 6px; text-transform: uppercase; }
+      select, input { 
+        width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 6px; 
+        font-size: 0.95rem; outline: none; transition: border-color 0.2s; box-sizing: border-box;
+      }
+      select:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,102,153,0.1); }
+
+      /* Botones */
+      .btn-group { display: flex; gap: 0.8rem; }
+      button, .btn { 
+        padding: 0.7rem 1.2rem; border-radius: 6px; font-weight: bold; 
+        cursor: pointer; text-decoration: none; border: none; font-size: 0.9rem;
+        display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s;
+      }
+      .btn-primary { background: var(--primary); color: white; }
+      .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+      .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+      .btn-outline:hover { background: var(--primary); color: white; }
+      .btn-success { background: var(--success); color: white; border: none; font-size: 0.8rem; }
+      .btn-success:hover { filter: brightness(1.1); }
+
+      /* Tabla */
+      .table-card { 
+        background: white; border-radius: 12px; border: 1px solid var(--border); 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden; 
+      }
+      table { width: 100%; border-collapse: collapse; }
+      th { background: var(--light); color: var(--primary); padding: 1rem; text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #eee; }
+      td { padding: 1rem; border-bottom: 1px solid #f1f1f1; font-size: 0.95rem; vertical-align: middle; }
+      tr:hover { background-color: #f9fbff; }
+
+      .id-number { font-family: 'Courier New', monospace; font-weight: bold; color: var(--gray); }
+      .trade-name { color: var(--primary); font-weight: 600; }
+
+      /* Paginador */
+      .pager { margin-top: 2rem; display: flex; justify-content: center; align-items: center; gap: 1.5rem; }
+      .pager a { text-decoration: none; color: var(--primary); font-weight: bold; padding: 0.5rem 1rem; border: 1px solid var(--border); border-radius: 6px; background: white; }
+      .pager a:hover { background: var(--primary); color: white; }
+      .current-page { font-size: 0.9rem; color: var(--gray); font-weight: 500; }
+
+      .footer-actions { margin-top: 2.5rem; border-top: 1px solid #ddd; padding-top: 1.5rem; text-align: center; }
+    </style>
+  </head>
+  <body>
+
+    <div class="header-section">
+      <h1>Nueva Solicitud</h1>
+      <div class="step-indicator">Paso 1: Seleccionar el proveedor</div>
+    </div>
+
+    <section class="filter-card">
+      <form method="get">
+        <div class="filter-grid">
+          <div>
+            <label>Categoría</label>
+            <select name="category">
+              <option value="">— Todas —</option>
+              {% for c in categories %}
+                <option value="{{ c.id }}" {% if selected_category|add:"" == c.id|add:"" %}selected{% endif %}>
+                  {{ c.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label>Provincia</label>
+            <select name="province">
+              <option value="">— Todas —</option>
+              {% for value, label in province_choices %}
+                <option value="{{ value }}" {% if selected_province == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div style="grid-column: span 1;">
+            <label>Buscar Proveedor</label>
+            <input type="text" name="q" value="{{ q }}" placeholder="Nombre, cédula...">
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-primary">Filtrar</button>
+            <a class="btn btn-outline" href="/suppliers/new/">+ Inscribir</a>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Cédula / ID</th>
+            <th>Nombre Legal</th>
+            <th>Nombre Comercial</th>
+            <th>Provincia</th>
+            <th style="text-align: right;">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in page_obj.object_list %}
+            <tr>
+              <td class="id-number">{{ s.id_number }}</td>
+              <td>{{ s.legal_name }}</td>
+              <td class="trade-name">{{ s.trade_name|default:"—" }}</td>
+              <td>
+                <span style="font-size: 0.85rem; color: var(--gray);">📍 {{ s.get_province_display }}</span>
+              </td>
+              <td style="text-align: right;">
+                <a class="btn btn-success" href="{% url 'service_purchases:supplier_detail' s.id %}">
+                  Seleccionar
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      
+      {% if not page_obj.object_list %}
+        <div style="padding: 3rem; text-align: center; color: var(--gray);">
+          No hay proveedores que coincidan con los filtros seleccionados.
+        </div>
+      {% endif %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="pager">
+      {% if page_obj.has_previous %}
+        <a href="?q={{ q|urlencode }}&category={{ selected_category }}&province={{ selected_province|urlencode }}&page={{ page_obj.previous_page_number }}">← Anterior</a>
+      {% endif %}
+
+      <span class="current-page">Página <strong>{{ page_obj.number }}</strong> de {{ page_obj.paginator.num_pages }}</span>
+
+      {% if page_obj.has_next %}
+        <a href="?q={{ q|urlencode }}&category={{ selected_category }}&province={{ selected_province|urlencode }}&page={{ page_obj.next_page_number }}">Siguiente →</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="footer-actions">
+      <a class="btn btn-outline" href="{% url 'home' %}" style="border-color: #ddd; color: #666;">
+        Volver al inicio
+      </a>
+    </div>
+
+  </body>
+</html>

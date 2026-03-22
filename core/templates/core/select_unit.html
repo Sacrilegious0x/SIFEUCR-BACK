@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleccionar unidad · SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73;
+        --bg: #f4f7f6; --dark: #343a40; --gray: #6c757d;
+        --error: #b00020; --white: #ffffff;
+      }
+
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        color: var(--dark);
+      }
+
+      .selection-card {
+        background: var(--white);
+        width: 100%;
+        max-width: 450px;
+        padding: 2.5rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        text-align: center;
+      }
+
+      .brand {
+        color: var(--primary);
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        letter-spacing: -1px;
+      }
+
+      h2 {
+        font-size: 1.1rem;
+        color: var(--gray);
+        margin-bottom: 2rem;
+        font-weight: 400;
+      }
+
+      /* Estilizado del Formulario */
+      .form-group {
+        text-align: left;
+        margin-bottom: 1.5rem;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      select {
+        width: 100%;
+        padding: 0.8rem;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        background-color: #fff;
+        cursor: pointer;
+        transition: border-color 0.2s;
+        appearance: none; /* Quita el estilo nativo */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        background-size: 18px;
+      }
+
+      select:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+
+      button {
+        width: 100%;
+        padding: 0.9rem;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+      }
+
+      button:hover {
+        background-color: var(--primary-hover);
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      /* Estados */
+      .error-msg {
+        background-color: #fdecea;
+        color: var(--error);
+        padding: 0.8rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        border: 1px solid rgba(176, 0, 32, 0.1);
+      }
+
+      .empty-state {
+        color: var(--gray);
+        font-style: italic;
+        margin: 2rem 0;
+      }
+
+      .logout-link {
+        display: inline-block;
+        margin-top: 2rem;
+        font-size: 0.85rem;
+        color: var(--gray);
+        text-decoration: none;
+        transition: color 0.2s;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      .logout-link:hover {
+        color: var(--error);
+        text-decoration: underline;
+      }
+
+      footer {
+        margin-top: 2rem;
+        font-size: 0.7rem;
+        color: #bbb;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="selection-card">
+      <div class="brand">SIFEUCR</div>
+      <h2>Seleccioná tu unidad ejecutora</h2>
+
+      {% if error %}
+        <div class="error-msg">
+          <strong>⚠️ Error:</strong> {{ error }}
+        </div>
+      {% endif %}
+
+      {% if units %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="executing_unit_id">Unidad disponible</label>
+            <select name="executing_unit_id" id="executing_unit_id" required>
+              {% for u in units %}
+                <option value="{{ u.id }}">
+                  {{ u.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit">Ingresar</button>
+        </form>
+      {% else %}
+        <div class="empty-state">
+          <p>No tenés unidades ejecutoras asignadas a tu cuenta.</p>
+          <small>Contactá al administrador del sistema.</small>
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+        {% csrf_token %}
+        <button type="submit" class="logout-link">Cerrar sesión</button>
+      </form>
+
+      <footer>
+        &copy; {% now "Y" %} — Universidad de Costa Rica
+      </footer>
+    </div>
+
+  </body>
+</html>

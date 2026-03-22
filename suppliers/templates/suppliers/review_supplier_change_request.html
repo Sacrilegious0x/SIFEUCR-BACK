@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisar Solicitud #{{ req.id }} · SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73; --success: #28a745;
+        --warning: #ffc107; --danger: #dc3545; --orange: #fd7e14;
+        --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+      }
+      
+      body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem;
+        background-color: #f0f2f5; color: var(--dark); line-height: 1.6;
+      }
+
+      /* Navegación y Encabezado */
+      .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+      .btn-back { color: var(--gray); font-weight: 600; text-decoration: none; transition: color 0.2s; font-size: 0.9rem; }
+      .btn-back:hover { color: var(--dark); text-decoration: underline; }
+
+      h1 { margin: 0; color: var(--primary); font-size: 1.8rem; border-bottom: 3px solid var(--primary); padding-bottom: 0.5rem; margin-bottom: 1.5rem; }
+
+      /* Tarjetas */
+      .info-card { 
+        background: white; border-radius: 12px; border: 1px solid var(--border); 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 1.5rem; overflow: hidden;
+      }
+      .card-header { background: var(--light); padding: 0.8rem 1.5rem; border-bottom: 1px solid var(--border); }
+      .card-header h2 { font-size: 0.85rem; margin: 0; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
+      .card-body { padding: 1.5rem; }
+
+      .info-row { display: grid; grid-template-columns: 200px 1fr; gap: 1rem; margin-bottom: 0.8rem; border-bottom: 1px solid #f8f9fa; padding-bottom: 0.5rem; }
+      .info-row:last-child { border-bottom: none; }
+      .label { font-weight: 700; color: #555; font-size: 0.9rem; }
+      
+      /* Badges dinámicos */
+      .badge { display: inline-block; padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; border: 1px solid #ddd; }
+      .badge-success { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+      .badge-danger { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+      .badge-info { background: #e7f3f8; color: var(--primary); border-color: var(--primary); }
+
+      /* Links de Validación */
+      .validation-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+      .val-link { 
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 0.75rem; background: #fff; border: 1px solid var(--primary); 
+        color: var(--primary); text-decoration: none; border-radius: 8px; 
+        font-weight: 600; font-size: 0.9rem; transition: all 0.2s;
+      }
+      .val-link:hover { background: var(--primary); color: white; }
+
+      /* Decision Card */
+      .decision-card { background: #fff; border: 2px solid var(--primary); padding: 2rem; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); margin-top: 2rem; }
+      textarea { width: 100%; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; font-family: inherit; margin-top: 0.5rem; min-height: 100px; }
+      
+      .btn-group { display: flex; gap: 1rem; margin-top: 1.5rem; }
+      .btn { padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; font-size: 1rem; transition: all 0.2s; }
+      .btn-approve { background: var(--success); color: white; }
+      .btn-changes { background: var(--orange); color: white; }
+      .btn-reject { background: var(--danger); color: white; }
+
+      @media (max-width: 600px) { .info-row { grid-template-columns: 1fr; } .validation-grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+
+    <nav class="top-nav">
+      <a href="{% url 'suppliers:review_inbox' %}" class="btn-back">← Volver a la bandeja</a>
+      <span class="badge badge-info">Acción: {{ req.action }}</span>
+    </nav>
+
+    <h1>Revisar Solicitud de Proveedor #{{ req.id }}</h1>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="card-header"><h2>Datos del Proveedor</h2></div>
+        <div class="card-body">
+          <div class="info-row">
+            <div class="label">Razón Social / Cédula</div>
+            <div>
+                <strong>{{ req.draft.legal_name }}</strong><br>
+                <small style="font-family: monospace;">{{ req.draft.id_number }}</small>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="label">Cuenta IBAN</div>
+            <div style="font-family: monospace;">{{ req.draft.iban|default:"—" }}</div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="info-card" style="border-left: 5px solid var(--accent);">
+        <div class="card-header"><h2>Cumplimiento (Hacienda / CCSS / FODESAF)</h2></div>
+        <div class="card-body">
+          
+          <div class="info-row">
+            <div class="label">Situación Hacienda</div>
+            <div>
+              {% if hacienda_summary %}
+                <span class="badge {% if hacienda_summary.moroso == 'NO' %}badge-success{% else %}badge-danger{% endif %}">
+                  Moroso: {{ hacienda_summary.moroso }}
+                </span>
+                <span class="badge {% if hacienda_summary.omiso == 'NO' %}badge-success{% else %}badge-danger{% endif %}">
+                  Omiso: {{ hacienda_summary.omiso }}
+                </span>
+                <div style="font-size: 0.8rem; color: var(--gray); margin-top: 5px;">
+                    Estado: {{ hacienda_summary.estado }}
+                </div>
+              {% else %}
+                <span class="badge">No disponible</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="label" style="margin-top: 1rem; display: block;">Consultas Externas:</div>
+          <div class="validation-grid">
+            <a href="https://sfa.ccss.sa.cr/serviciospub/comprobantePatrono.do" target="_blank" class="val-link">
+              📄 Consultar CCSS
+            </a>
+            <a href="https://operator.fodesaf.go.cr/Sifere_Internet/login/frmLogin.aspx" target="_blank" class="val-link">
+              📄 Consultar FODESAF
+            </a>
+          </div>
+          <small class="muted" style="display: block; margin-top: 8px;">
+            * Ingrese la cédula <strong>{{ req.draft.id_number }}</strong> en los portales externos para verificar morosidad patronal.
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="card-header"><h2>Nota del Solicitante</h2></div>
+      <div class="card-body">
+        <p style="font-style: italic; color: #555; margin: 0;">
+          "{{ req.requester_note|default:'Sin notas adicionales.' }}"
+        </p>
+        <div style="font-size: 0.85rem; color: var(--gray); margin-top: 10px;">
+            Solicitado por: {{ req.requested_by.username }}
+        </div>
+      </div>
+    </div>
+
+    <form method="post" class="decision-card">
+      {% csrf_token %}
+      <h2 style="margin-top: 0; font-size: 1.2rem; color: var(--primary);">Tomar una decisión</h2>
+      
+      <div>
+        <label for="reason" style="font-weight: 700; font-size: 0.9rem;">Justificación (Requerida para rechazar o pedir cambios):</label>
+        <textarea name="reason" id="reason" placeholder="Escriba aquí sus comentarios..."></textarea>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" name="action" value="approve" class="btn btn-approve" onclick="return confirm('¿Confirmar aprobación?')">
+          Aprobar Registro
+        </button>
+        <button type="submit" name="action" value="request_changes" class="btn btn-changes">
+          Pedir Cambios
+        </button>
+        <button type="submit" name="action" value="reject" class="btn btn-reject">
+          Rechazar
+        </button>
+      </div>
+    </form>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+        SIFEUCR — Panel de Administración
+    </footer>
+
+  </body>
+</html>

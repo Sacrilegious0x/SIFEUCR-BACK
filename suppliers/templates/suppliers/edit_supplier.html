@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+      {% if req and req.id %}
+        Editar solicitud de proveedor #{{ req.id }} · SIFEUCR
+      {% else %}
+        Editar proveedor #{{ supplier.id }} · SIFEUCR
+      {% endif %}
+    </title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73; --success: #28a745;
+        --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+        --error: #b00020; --orange: #fd7e14;
+      }
+      
+      body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem;
+        background-color: #f0f2f5; color: var(--dark); line-height: 1.5;
+      }
+
+      /* Encabezado */
+      .header-area { margin-bottom: 2rem; border-bottom: 3px solid var(--orange); padding-bottom: 1rem; }
+      h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+      
+      /* Alerta de corrección del revisor */
+      .correction-banner { 
+        background: #fff8f1; color: #856404; padding: 1.25rem; 
+        border-radius: 8px; font-size: 0.95rem; margin-top: 15px; 
+        border: 1px solid #ffeeba; border-left: 5px solid var(--orange); 
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      }
+
+      /* Tarjeta de Formulario */
+      .form-card { 
+        background: white; padding: 2.5rem; border-radius: 12px; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 1px solid var(--border);
+      }
+
+      .section-title { 
+        font-size: 0.9rem; font-weight: 800; color: var(--primary); 
+        text-transform: uppercase; letter-spacing: 1px; margin: 2.5rem 0 1.2rem;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .section-title::after { content: ""; flex: 1; height: 1px; background: #eee; }
+      .section-title:first-child { margin-top: 0; }
+
+      /* Layout de Campos */
+      .input-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+      .full-width { grid-column: span 2; }
+
+      label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: #555; }
+      .required { color: var(--error); }
+      .muted { color: var(--gray); font-size: 0.8rem; margin-top: 4px; }
+
+      input, select, textarea { 
+        width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 8px; 
+        font-size: 0.95rem; outline: none; transition: all 0.2s; box-sizing: border-box;
+        font-family: inherit;
+      }
+      input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,102,153,0.1); }
+      
+      /* Categorías en Rejilla */
+      .category-grid { 
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
+        gap: 0.6rem; background: var(--light); padding: 1.5rem; border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      .checkbox-item { 
+        display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; 
+        padding: 8px; border-radius: 6px; transition: background 0.2s;
+      }
+      .checkbox-item:hover { background: #e9ecef; }
+      .checkbox-item input { width: auto; height: 1.1rem; width: 1.1rem; cursor: pointer; }
+
+      /* Errores */
+      .error-box { 
+        background: #fdecea; color: var(--error); padding: 1.2rem; 
+        border-radius: 8px; border: 1px solid var(--error); margin-bottom: 2rem; 
+        font-weight: 500;
+      }
+
+      /* Botones */
+      .form-actions { 
+        display: flex; align-items: center; gap: 1rem; margin-top: 3rem; 
+        padding-top: 1.5rem; border-top: 1px solid #eee; 
+      }
+      .btn { 
+        padding: 0.9rem 2rem; border-radius: 8px; font-weight: bold; 
+        cursor: pointer; text-decoration: none; border: none; font-size: 1rem; transition: all 0.2s;
+      }
+      .btn-submit { background: var(--primary); color: white; box-shadow: 0 4px 6px rgba(0,102,153,0.2); }
+      .btn-submit:hover { background: var(--primary-hover); transform: translateY(-1px); }
+      
+      .btn-cancel { background: white; color: var(--gray); border: 1px solid #ccc; }
+      .btn-cancel:hover { background: #f1f1f1; color: var(--dark); }
+
+      @media (max-width: 650px) {
+        .input-grid { grid-template-columns: 1fr; }
+        .full-width { grid-column: span 1; }
+        .form-actions { flex-direction: column; }
+        .btn { width: 100%; text-align: center; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="header-area">
+      <h1>
+        {% if req and req.id %}
+          Corregir Solicitud de Proveedor #{{ req.id }}
+        {% else %}
+          Editar Proveedor #{{ supplier.id }}
+        {% endif %}
+      </h1>
+      
+      {% if req.reviewer_note %}
+        <div class="correction-banner">
+          <strong>💬 Nota de revisión para corregir:</strong><br>
+          {{ req.reviewer_note }}
+        </div>
+      {% endif %}
+    </div>
+
+    {% if error %}
+      <div class="error-box">
+        <strong>⚠️ No se pudo guardar:</strong> {{ error }}
+      </div>
+    {% endif %}
+
+    <form method="post" class="form-card">
+      {% csrf_token %}
+
+      <div class="section-title">Identidad y Registro</div>
+      <div class="input-grid">
+        <div class="full-width">
+          <label for="id_number">Cédula Identidad / Jurídica / DIMEX <span class="required">*</span></label>
+          <input type="text" name="id_number" id="id_number" value="{{ supplier.id_number }}" required 
+                 placeholder="Ej: 1-1234-5678" style="font-family: monospace; font-weight: bold; font-size: 1.1rem;">
+          <div class="muted">Si modifica la cédula, el sistema volverá a validar el estado tributario en Hacienda.</div>
+        </div>
+
+        <div>
+          <label for="legal_name">Razón Social <span class="required">*</span></label>
+          <input type="text" name="legal_name" id="legal_name" value="{{ supplier.legal_name }}" required placeholder="Nombre legal completo">
+        </div>
+        
+        <div>
+          <label for="trade_name">Nombre Comercial</label>
+          <input type="text" name="trade_name" id="trade_name" value="{{ supplier.trade_name|default:'' }}" placeholder="Nombre conocido (opcional)">
+        </div>
+      </div>
+
+      <div class="section-title">Contacto y Ubicación</div>
+      <div class="input-grid">
+        <div>
+          <label for="email">Correo Electrónico <span class="required">*</span></label>
+          <input type="email" name="email" id="email" value="{{ supplier.email|default:'' }}" required placeholder="correo@proveedor.com">
+        </div>
+        
+        <div>
+          <label for="phone_number">Teléfono de Contacto</label>
+          <input type="text" name="phone_number" id="phone_number" value="{{ supplier.phone_number|default:'' }}" placeholder="8888-8888">
+        </div>
+
+        <div>
+          <label for="province">Provincia <span class="required">*</span></label>
+          <select name="province" id="province" required>
+            <option value="" disabled>— Seleccione —</option>
+            {% for value, label in province_choices %}
+              <option value="{{ value }}" {% if supplier.province == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label for="iban">Cuenta IBAN <span class="required">*</span></label>
+          <input type="text" name="iban" id="iban" value="{{ supplier.iban|default:'' }}" required 
+                 style="font-family: monospace;" placeholder="CR00000000000000000000">
+        </div>
+      </div>
+
+      <div class="section-title">Servicios que Ofrece</div>
+      <div class="category-grid">
+        {% for category in categories %}
+          <label class="checkbox-item">
+            <input type="checkbox" name="categories" value="{{ category.id }}" 
+              {% if category in selected_categories %}checked{% endif %}>
+            {{ category.name }}
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="section-title">Justificación de la Corrección</div>
+      <div class="full-width">
+        <label for="requester_note">Nota para el administrador (opcional)</label>
+        <textarea name="requester_note" id="requester_note" 
+                  placeholder="Detalle los cambios realizados o aclare cualquier duda surgida de la revisión...">{{ req.requester_note|default:'' }}</textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-submit">Guardar y Re-enviar Solicitud</button>
+        {% if req and req.id %}
+          <a href="{% url 'suppliers:change_request_detail' req.id %}" class="btn btn-cancel">Descartar cambios</a>
+        {% else %}
+          <a href="{% url 'suppliers:my_change_request_list' %}" class="btn btn-cancel">Volver</a>
+        {% endif %}
+      </div>
+    </form>
+
+    <footer style="margin-top: 4rem; text-align: center; color: var(--gray); font-size: 0.85rem; padding-bottom: 2rem;">
+      SIFEUCR — Sistema Integrado de Proveedores · Universidad de Costa Rica
+    </footer>
+
+  </body>
+</html>

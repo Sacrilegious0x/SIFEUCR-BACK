@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisión de Finanzas: Activo #{{ asset_request.pk }} · SIFEUCR</title>
+
+    <style>
+        :root {
+            --primary: #006699; --primary-dark: #004466; --primary-light: #e7f3f8;
+            --accent-blue: #00a3e0; --success: #28a745; --light: #f4f7f6; 
+            --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem;
+            background-color: #f0f2f5; color: var(--dark);
+        }
+
+        .back-link { display: inline-block; margin-bottom: 1rem; color: var(--gray); text-decoration: none; font-weight: 600; }
+        .back-link:hover { color: var(--primary); }
+
+        .header-review {
+            background: white; padding: 1.5rem 2rem; border-radius: 12px;
+            border-top: 5px solid var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;
+        }
+        .header-review h1 { color: var(--primary); margin: 0; font-size: 1.6rem; }
+
+        /* Tarjeta de Requerimiento Original */
+        .request-info-card {
+            background: #fffbe6; border: 1px solid #ffe58f; border-radius: 12px;
+            padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .request-info-card h3 { margin: 0 0 10px 0; font-size: 0.85rem; color: #856404; text-transform: uppercase; letter-spacing: 0.5px; }
+        .description-text { font-size: 1rem; color: #555; white-space: pre-wrap; line-height: 1.5; }
+
+        .propuesta-card {
+            background: white; border-radius: 12px; border: 1px solid var(--border);
+            overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 1.5rem;
+        }
+
+        .propuesta-header {
+            padding: 1.2rem; background: var(--light); border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .formset-table { width: 100%; border-collapse: collapse; }
+        .formset-table th { background: #fdfdfd; padding: 12px; font-size: 0.75rem; text-transform: uppercase; color: var(--gray); border-bottom: 2px solid #eee; text-align: left; }
+        .formset-table td { padding: 12px; border-bottom: 1px solid #f1f1f1; vertical-align: middle; }
+
+        input, select { padding: 10px; border: 1px solid var(--border); border-radius: 6px; width: 100%; box-sizing: border-box; font-size: 0.95rem; background: white; }
+        
+        .btn { padding: 0.6rem 1rem; border-radius: 6px; font-weight: bold; cursor: pointer; border: none; font-size: 0.85rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+        .btn-asset { background: var(--accent-blue); color: white; }
+        .btn-draft { background: var(--gray); color: white; }
+        .btn-finalize { background: var(--success); color: white; }
+
+        .details-panel {
+            display: none; background: white; border: 2px solid var(--accent-blue);
+            border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .action-bar {
+            display: flex; justify-content: flex-end; gap: 1rem; padding: 1.5rem;
+            background: white; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<a href="{% url 'asset_purchases:review_inbox' %}" class="back-link">← Volver a Bandeja</a>
+
+<header class="header-review">
+    <div>
+        <h1>Revisión de Finanzas</h1>
+        <p style="margin:0; color:var(--gray);">Unidad: <strong>{{ asset_request.unit.name }}</strong> · Solicitud #{{ asset_request.pk }}</p>
+    </div>
+</header>
+
+<div class="request-info-card">
+    <h3>Detalle del Requerimiento de la Unidad</h3>
+    <div class="description-text">{{ asset_request.description }}</div>
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    <div class="propuesta-card">
+        <div class="propuesta-header">
+            <h3 style="margin:0; color:var(--primary);">Construcción de Propuesta Económica</h3>
+            {% if create_asset_url %}
+                <a href="{{ create_asset_url }}" class="btn btn-asset">+ Crear Nuevo Item</a>
+            {% endif %}
+        </div>
+
+        <table class="formset-table">
+            <thead>
+                <tr>
+                    <th>Item Anual (Catálogo)</th>
+                    <th style="width: 120px;">Cantidad</th>
+                    <th style="width: 100px; text-align: center;">Info</th>
+                    <th style="width: 80px; text-align: center;">Quitar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for form in formset %}
+                <tr>
+                    <td>
+                        {{ form.id }}
+                        {{ form.annual_asset }}
+                    </td>
+                    <td>{{ form.quantity }}</td>
+                    <td style="text-align: center;">
+                        <button type="button" class="btn btn-asset js-asset-details" title="Ver detalles técnicos">
+                            🔍
+                        </button>
+                    </td>
+                    <td style="text-align: center;">
+                        {% if formset.can_delete %}
+                            <div style="transform: scale(1.2);">{{ form.DELETE }}</div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="annual-asset-details" class="details-panel">
+        <h4 id="aad-title">Detalles del Activo</h4>
+        <div class="details-grid">
+            <div>
+                <label style="font-weight: bold; color: var(--gray); display: block; font-size: 0.75rem; text-transform: uppercase;">Descripción Técnica</label>
+                <p id="aad-desc" style="margin: 5px 0;"></p>
+            </div>
+            <div>
+                <label style="font-weight: bold; color: var(--gray); display: block; font-size: 0.75rem; text-transform: uppercase;">Costo Estimado</label>
+                <p id="aad-price" style="margin: 5px 0; font-size: 1.2rem; color: var(--success); font-weight: bold;"></p>
+            </div>
+            <div>
+                <label style="font-weight: bold; color: var(--gray); display: block; font-size: 0.75rem; text-transform: uppercase;">Año Presupuestado</label>
+                <p id="aad-year" style="margin: 5px 0;"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <button type="submit" name="action" value="save_draft" class="btn btn-draft">
+            💾 Guardar Borrador
+        </button>
+        <button type="submit" name="action" value="finalize" class="btn btn-finalize">
+            🚀 Finalizar y Enviar a Unidad
+        </button>
+    </div>
+</form>
+
+<script>
+/* Mismo script de detalles técnicos */
+document.addEventListener("click", async function(e) {
+    const btn = e.target.closest(".js-asset-details");
+    if (!btn) return;
+
+    const row = btn.closest("tr");
+    const select = row.querySelector("select[name$='-annual_asset']");
+    const id = select?.value;
+
+    if (!id) {
+        alert("Seleccioná un item anual del catálogo primero.");
+        return;
+    }
+
+    const url = "{% url 'asset_purchases:annual_asset_json' 0 %}".replace("0", id);
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+
+        document.getElementById("aad-title").textContent = data.name;
+        document.getElementById("aad-desc").textContent = data.description || "Sin descripción disponible.";
+        document.getElementById("aad-price").textContent =
+            new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', minimumFractionDigits: 0 })
+            .format(data.estimated_unit_price);
+        document.getElementById("aad-year").textContent = data.year || "N/A";
+
+        const panel = document.getElementById("annual-asset-details");
+        panel.style.display = "block";
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    } catch (err) {
+        alert("Error: No se pudo cargar la información del activo.");
+    }
+});
+</script>
+
+</body>
+</html>

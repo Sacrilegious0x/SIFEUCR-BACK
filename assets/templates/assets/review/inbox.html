@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bandeja de Revisión: Activos · SIFEUCR</title>
+    <style>
+        :root {
+            --primary: #006699; --primary-light: #e7f3f8; --accent-blue: #00a3e0;
+            --success: #28a745; --light: #f8f9fa; --dark: #343a40; 
+            --gray: #6c757d; --border: #dee2e6;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem;
+            background-color: #f0f2f5; color: var(--dark);
+        }
+
+        .header-section { border-left: 5px solid var(--accent-blue); padding-left: 1.5rem; margin-bottom: 2rem; }
+        .header-section h1 { color: var(--primary); margin: 0; font-size: 1.8rem; }
+
+        .btn-back { display: inline-block; margin-bottom: 1rem; color: var(--gray); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+
+        /* Navegación por Pestañas */
+        .tabs-nav {
+            display: flex;
+            gap: 5px;
+            margin-bottom: -1px;
+            padding-left: 10px;
+        }
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            background: #e9ecef;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            color: var(--gray);
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .tab-btn.active {
+            background: white;
+            color: var(--primary);
+            border-top: 3px solid var(--accent-blue);
+            padding-bottom: calc(0.8rem + 2px);
+            z-index: 2;
+        }
+
+        .table-card { 
+            background: white; border-radius: 0 12px 12px 12px; border: 1px solid var(--border); 
+            overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { background: var(--light); color: var(--primary); text-align: left; padding: 1rem; font-size: 0.7rem; text-transform: uppercase; border-bottom: 2px solid #eee; }
+        td { padding: 1rem; border-bottom: 1px solid #f1f1f1; font-size: 0.9rem; vertical-align: middle; }
+        tr:hover { background-color: var(--primary-light); }
+
+        .badge-review { background: #e1f5fe; color: var(--accent-blue); padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: bold; border: 1px solid #b3e5fc; }
+
+        .btn-action { 
+            color: var(--primary); font-weight: bold; text-decoration: none; 
+            padding: 0.4rem 0.8rem; border-radius: 6px; border: 1px solid var(--primary);
+            transition: all 0.2s; font-size: 0.8rem;
+        }
+        .btn-action:hover { background: var(--primary); color: white; }
+
+        .empty-state { padding: 5rem; text-align: center; color: var(--gray); }
+    </style>
+</head>
+<body>
+
+    <a href="{% url 'home' %}" class="btn-back">← Volver al Dashboard</a>
+
+    <div class="header-section">
+        <h1>Bandeja de Revisión: Activos</h1>
+        <p>Control de solicitudes y gestión de ítems del catálogo anual.</p>
+    </div>
+
+    <nav class="tabs-nav">
+        <button class="tab-btn active" onclick="openTab(event, 'tab-requests')">📂 Solicitudes Globales</button>
+        {% if annual_assets %}
+        <button class="tab-btn" onclick="openTab(event, 'tab-annual-assets')">📑 Catálogo de Activos Anuales</button>
+        {% endif %}
+    </nav>
+
+    <div class="table-card">
+        
+        <div id="tab-requests" class="tab-content active">
+            {% if asset_requests %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">ID</th>
+                            <th style="width: 250px;">Unidad Ejecutora</th>
+                            <th>Descripción</th>
+                            <th style="width: 150px;">Estado</th>
+                            <th style="text-align: center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for asset in asset_requests %}
+                            <tr>
+                                <td><strong>#{{ asset.id }}</strong></td>
+                                <td style="font-weight: 600;">{{ asset.unit.name }}</td>
+                                <td>{{ asset.description|truncatechars:100 }}</td>
+                                <td><span class="badge-review">{{ asset.get_status_display }}</span></td>
+                                <td style="text-align: center;">
+                                    <a href="{% url 'asset_purchases:review_request' asset.id %}" class="btn-action">Revisar</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-state">✨ No hay solicitudes de activos pendientes.</div>
+            {% endif %}
+        </div>
+
+{% if annual_assets %}
+        <div id="tab-annual-assets" class="tab-content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre del Activo</th>
+                        <th>Categoría</th>
+                        <th style="width: 100px; text-align: center;">Cant. Solicitada</th>
+                        <th style="width: 160px;">Precio Unit. Est.</th>
+                        <th style="width: 100px; text-align: center;">Año</th>
+                        <th style="text-align: center;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in annual_assets %}
+                        <tr>
+                            <td><strong>{{ item.name }}</strong></td>
+                            <td><span style="color: var(--gray)">{{ item.category.name|default:"General" }}</span></td>
+                            
+                            <td style="text-align: center;">
+                                <span class="{% if item.requested_quantity > 0 %}badge-review{% else %}date-tag{% endif %}" 
+                                      style="font-size: 0.9rem; padding: 5px 12px;">
+                                    {{ item.requested_quantity }}
+                                </span>
+                            </td>
+
+                            <td style="color: var(--success); font-weight: bold;">
+                                ₡{{ item.estimated_unit_price|floatformat:2 }}
+                            </td>
+                            <td style="text-align: center;">{{ item.year }}</td>
+                            <td style="text-align: center;">
+                                <a href="{% url 'asset_purchases:annual_asset_details' item.id %}" class="btn-action">Ver Detalles</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function openTab(evt, tabId) {
+            var contents = document.getElementsByClassName("tab-content");
+            for (var i = 0; i < contents.length; i++) {
+                contents[i].style.display = "none";
+            }
+
+            var tabs = document.getElementsByClassName("tab-btn");
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+            }
+
+            document.getElementById(tabId).style.display = "block";
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+        SIFEUCR — Federación de Estudiantes de la Universidad de Costa Rica
+    </footer>
+
+</body>
+</html>

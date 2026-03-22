@@ -1,0 +1,60 @@
+$kind: http-request
+name: Active Unit - Set (uses unitIdCandidate)
+description: |
+  Setea la unidad activa (se guarda en sesión/cookies).
+
+  Env vars requeridas:
+  - accessToken
+  - activeUnitId (opcional) o unitIdCandidate (de Me / Active Unit - Get)
+
+  Side effects:
+  - persiste activeUnitId
+url: "{{baseUrl}}/auth/active-unit/"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{accessToken}}
+body:
+  type: json
+  content: |-
+    // {
+    //   "unit_id": "{{unitIdToSet}}"
+    // }
+
+
+    {
+      "unit_id": "4"
+    }
+scripts:
+  - type: beforeRequest
+    code: >-
+      var explicit = pm.environment.get('activeUnitId');
+
+      var candidate = pm.environment.get('unitIdCandidate');
+
+      var unitId = explicit || candidate;
+
+      if (!unitId) {
+        throw new Error('Set activeUnitId or run Me / Active Unit - Get first to populate unitIdCandidate');
+      }
+
+      pm.variables.set('unitIdToSet', unitId);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () {
+        pm.response.to.have.status(200);
+      });
+      var json = pm.response.json();
+      pm.test('Response ok + active_unit', function () {
+        pm.expect(json).to.have.property('ok');
+        pm.expect(json.ok).to.eql(true);
+        pm.expect(json).to.have.property('active_unit');
+        pm.expect(json.active_unit).to.have.property('id');
+      });
+      // Persist for later
+      if (json.active_unit && json.active_unit.id) {
+        pm.environment.set('activeUnitId', json.active_unit.id);
+      }
+    language: text/javascript
+order: 6000

@@ -1,0 +1,38 @@
+$kind: http-request
+name: Service Purchases - Confirm (Submit)
+description: |
+  Envía la SPR a revisión desde el paso de confirmación.
+
+  Requiere:
+  - `servicePurchaseRequestId` (env)
+  - JWT (`accessToken`)
+  - Unidad activa en sesión/cookie: ejecutar antes `Auth → Active Unit - Set`.
+
+  Body:
+  - `action`: debe ser `submit`
+
+  Respuestas comunes:
+  - `200`: enviada
+  - `400`: validación/reglas de negocio (incluye Hacienda)
+  - `403`: la unidad activa no coincide con la SPR
+  - `404`: no existe
+  - `409`: no hay unidad activa
+url: "{{baseUrl}}/service_purchases/requests/11/confirm/"
+method: POST
+headers:
+  Authorization: Bearer {{accessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "action": "submit"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200/400/403/404/409', function () {
+        pm.expect([200, 400, 403, 404, 409]).to.include(pm.response.code);
+      });
+    language: text/javascript
+order: 1030

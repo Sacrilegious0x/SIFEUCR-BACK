@@ -1,0 +1,57 @@
+$kind: http-request
+name: Token - Obtain Pair (Login)
+description: |
+  Login JWT.
+
+  Env vars requeridas:
+  - baseUrl (ej: http://localhost:8000/api/v1)
+  - username
+  - password
+
+  Side effects (guarda en environment):
+  - accessToken
+  - refreshToken
+url: "{{baseUrl}}/auth/token/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |
+    // {
+    //   "username": "allan.murillobadilla",
+    //   "password": "1234"
+    // }
+
+
+    // {
+    //   "username": "mariel.rojaspalma",
+    //   "password": "0LFv-3r~3\"&W"
+    // }
+
+    // {
+    //   "username": "ignacio",
+    //   "password": "7Vk7e1=z]o£u"
+    // }
+
+    {
+      "username": "fran",
+      "password": "\\f4Lc8Q4:%ey"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () {
+        pm.response.to.have.status(200);
+      });
+      var json = pm.response.json();
+      pm.test('Has access & refresh tokens', function () {
+        pm.expect(json).to.have.property('access');
+        pm.expect(json).to.have.property('refresh');
+        pm.expect(String(json.access)).to.not.be.empty;
+        pm.expect(String(json.refresh)).to.not.be.empty;
+      });
+      pm.environment.set('accessToken', json.access);
+      pm.environment.set('refreshToken', json.refresh);
+    language: text/javascript
+order: 1000

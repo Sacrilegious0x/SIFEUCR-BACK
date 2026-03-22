@@ -1,0 +1,38 @@
+$kind: http-request
+name: Service Purchases - Details (Get)
+description: |
+  Devuelve el detalle de una solicitud de compra de servicio.
+
+  Endpoint:
+  - GET `/api/v1/service_purchases/requests/<request_id>/details/`
+
+  Requiere:
+  - `servicePurchaseRequestId` (env)
+  - JWT (`accessToken`)
+  - Unidad activa en sesión/cookie: ejecutar antes `Auth → Active Unit - Set`.
+
+  Respuestas comunes:
+  - `200`: OK
+  - `403`: no tenés acceso (ni unidad dueña ni reviewer)
+  - `404`: no existe
+  - `409`: no hay unidad activa
+url: "{{baseUrl}}/service_purchases/requests/{{servicePurchaseRequestId}}/details/"
+method: GET
+headers:
+  Authorization: "Bearer {{accessToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200/403/404/409', function () {
+        pm.expect([200, 403, 404, 409]).to.include(pm.response.code);
+      });
+
+      if (pm.response.code === 200) {
+        var json = pm.response.json();
+        pm.test('Has id + status', function () {
+          pm.expect(json).to.have.property('id');
+          pm.expect(json).to.have.property('status');
+        });
+      }
+    language: text/javascript
+order: 1015

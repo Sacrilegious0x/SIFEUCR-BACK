@@ -1,0 +1,24 @@
+$kind: http-request
+name: Suppliers - List
+description: >
+  Listado general de proveedores activos.
+
+
+  Query params:
+
+  - `q`: búsqueda por texto
+
+  - `province`: filtra por provincia (ej: SAN JOSÉ)
+
+  - `category`: filtra por id de categoría
+
+
+  Tip:
+
+  - Si la respuesta trae al menos un item, este request guarda `supplierId` con
+  el primer `id`.
+url: "{{baseUrl}}/suppliers/"
+method: GET
+headers:
+  Authorization: Bearer {{accessToken}}
+order: 1000

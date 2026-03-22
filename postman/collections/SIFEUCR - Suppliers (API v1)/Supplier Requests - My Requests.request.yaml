@@ -1,0 +1,23 @@
+$kind: http-request
+description: |
+  Lista las solicitudes creadas por el usuario en su unidad activa.
+
+  Query params:
+  - `q`: filtra por razón social / nombre comercial / cédula
+url: "{{baseUrl}}/suppliers/my_requests"
+method: GET
+headers:
+  Authorization: "Bearer {{accessToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () {
+        pm.response.to.have.status(200);
+      });
+
+      var json = pm.response.json();
+      if (Array.isArray(json) && json.length > 0 && json[0].id) {
+        pm.environment.set('supplierChangeRequestId', json[0].id);
+      }
+    language: text/javascript
+order: 1200

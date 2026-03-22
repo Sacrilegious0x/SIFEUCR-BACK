@@ -1,0 +1,23 @@
+$kind: collection
+name: SIFEUCR - Suppliers (API v1)
+description: >
+  Endpoints de Suppliers para SIFEUCR API v1.
+
+
+  Requisitos generales:
+
+  - JWT: enviar `Authorization: Bearer {{accessToken}}`
+
+  - Unidad activa: se determina por sesión (cookies). Usá primero `Auth → Active
+  Unit - Set`.
+
+
+  Variables sugeridas (env):
+
+  - baseUrl (ej: http://localhost:8000/api/v1)
+
+  - accessToken
+
+  - supplierId (para endpoints por proveedor)
+
+  - supplierChangeRequestId (para endpoints por solicitud)

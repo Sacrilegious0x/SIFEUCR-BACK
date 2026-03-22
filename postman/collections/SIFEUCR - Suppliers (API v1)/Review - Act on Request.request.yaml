@@ -1,0 +1,34 @@
+$kind: http-request
+description: |
+  Acción de revisión sobre una solicitud (solo finanzas):
+  - approve
+  - reject (requiere/acepta reason)
+  - request_changes (requiere/acepta reason)
+
+  Requiere:
+  - `supplierChangeRequestId`.
+
+  Respuestas comunes:
+  - `200`: acción aplicada
+  - `400`: solicitud no está UNDER_REVIEW
+  - `403`: usuario sin permisos
+url: "{{baseUrl}}/suppliers/request/{{supplierChangeRequestId}}/review"
+method: POST
+headers:
+  Authorization: "Bearer {{accessToken}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "action": "request_changes",
+      "reason": "Faltan datos / favor corregir."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200/400/403', function () {
+        pm.expect([200, 400, 403]).to.include(pm.response.code);
+      });
+    language: text/javascript
+order: 1410

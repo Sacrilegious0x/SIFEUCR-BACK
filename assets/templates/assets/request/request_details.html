@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitud de Activo #{{ asset_request.pk }} · SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73; --primary-dark: #004466;
+        --primary-light: #e7f3f8; --success: #28a745; --warning: #ffc107; 
+        --danger: #dc3545; --orange: #fd7e14; --light: #f4f7f6; 
+        --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+        --accent-blue: #00a3e0;
+        --warning-bg: #fff3cd; --warning-border: #ffeeba; --warning-text: #856404;
+      }
+      
+      body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem;
+        background-color: #f0f2f5; color: var(--dark); line-height: 1.6;
+      }
+
+      .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+      .btn-back { color: var(--gray); font-weight: 600; text-decoration: none; transition: color 0.2s; font-size: 0.9rem; }
+      .btn-back:hover { color: var(--dark); text-decoration: underline; }
+      
+      .btn { 
+        padding: 0.5rem 1.2rem; border-radius: 8px; font-weight: bold; 
+        text-decoration: none; font-size: 0.85rem; cursor: pointer; border: none; 
+        transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+        font-family: inherit;
+      }
+      .btn-primary { background: var(--primary); color: white; }
+      .btn-warning { background: var(--orange); color: white; }
+      .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+      /* Alerta de Cambios Requeridos */
+      .alert-changes {
+        background-color: var(--warning-bg);
+        border: 1px solid var(--warning-border);
+        color: var(--warning-text);
+        padding: 1.25rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      }
+
+      .info-card { background: white; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 1.5rem; overflow: hidden; }
+      .card-header { background: var(--light); padding: 0.8rem 1.5rem; border-bottom: 1px solid var(--border); border-left: 4px solid var(--accent-blue); }
+      .card-header h2 { font-size: 0.85rem; margin: 0; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
+      .card-body { padding: 1.5rem; }
+
+      .info-row { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; margin-bottom: 0.8rem; border-bottom: 1px solid #f8f9fa; padding-bottom: 0.5rem; }
+      .label { font-weight: 700; color: #555; font-size: 0.9rem; }
+      
+      .badge { display: inline-block; padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; border: 1px solid #ddd; }
+      .badge-info { background: #e7f3f8; color: var(--primary); border-color: var(--primary); }
+      .badge-warning { background: var(--warning-bg); color: var(--orange); border-color: var(--orange); }
+      .badge-line { background: #f0f2f5; color: var(--gray); border: 1px solid var(--border); }
+
+      .text-preview { 
+        white-space: pre-wrap; margin: 0; font-family: inherit; font-size: 0.95rem; 
+        background: #fdfdfd; padding: 1rem; border-left: 4px solid var(--accent-blue); 
+        border-radius: 4px; color: #444;
+      }
+
+      .log-item { padding: 1rem 0; border-bottom: 1px solid #f1f1f1; }
+      .log-item:last-child { border-bottom: none; }
+      .log-meta { display: flex; justify-content: space-between; color: var(--gray); font-size: 0.85rem; margin-bottom: 0.4rem; }
+      .log-action { font-weight: 800; color: var(--primary); background: #e7f3f8; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; }
+
+      @media (max-width: 600px) { 
+        .info-row { grid-template-columns: 1fr; } 
+        .alert-changes { flex-direction: column; gap: 1rem; text-align: center; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <nav class="top-nav">
+      <a href="{% url 'asset_purchases:unit_requests' %}" class="btn-back">← Volver al listado</a>
+    </nav>
+
+    <div style="margin-bottom: 2rem;">
+      <h1 style="color: var(--primary); margin: 0;">Solicitud de Activo #{{ asset_request.pk }}</h1>
+      <small style="color: var(--gray);">Unidad ejecutora: <strong>{{ unit.name }}</strong></small>
+    </div>
+
+    {% if asset_request.status == "REQUEST_CHANGES" %}
+    <div class="alert-changes">
+        <div>
+            <strong style="display: block; font-size: 1rem;">⚠️ Acción Requerida</strong>
+            <span>La Secretaría de Finanzas o el COES han solicitado ajustes en esta solicitud. Por favor, revise la bitácora y edite la información.</span>
+        </div>
+        <a href="{% url 'asset_purchases:edit_asset_request' asset_request.pk %}" class="btn btn-warning">
+            ✏️ Editar Solicitud
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="info-card">
+      <div class="card-header"><h2>Estado del Trámite</h2></div>
+      <div class="card-body">
+        <div class="info-row" style="border: none; padding: 0;">
+            <div class="label">Estado Actual de Solicitud</div>
+            <div>
+              <span class="badge {% if asset_request.status == 'REQUEST_CHANGES' %}badge-warning{% else %}badge-info{% endif %}">
+                {{ asset_request.get_status_display }}
+              </span>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    {% if can_review_lines %}
+    <div class="info-card" style="border-top: 4px solid var(--accent-blue);">
+      <div class="card-header"><h2>Propuesta Económica (Ítems Asignados)</h2></div>
+      <div class="card-body">
+        <p style="font-size: 0.9rem; color: var(--gray); margin-bottom: 1.5rem;">
+          Revise los detalles técnicos de cada ítem asignado para proceder con la aceptación individual de la propuesta.
+        </p>
+        
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="text-align: left; font-size: 0.7rem; color: var(--gray); text-transform: uppercase; border-bottom: 2px solid var(--light);">
+              <th style="padding: 12px;">Ítem del Catálogo</th>
+              <th style="padding: 12px; text-align: center;">Cant.</th>
+              <th style="padding: 12px; text-align: center;">Estado de Línea</th>
+              <th style="padding: 12px; text-align: right;">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for line in lines %}
+              <tr style="border-bottom: 1px solid #f1f1f1;">
+                <td style="padding: 15px;">
+                  <strong style="color: var(--primary);">{{ line.annual_asset.name }}</strong>
+                  <div style="font-size: 0.8rem; color: var(--gray);">Año Presupuestado: {{ line.annual_asset.year }}</div>
+                </td>
+                <td style="padding: 15px; text-align: center; font-weight: bold;">
+                  {{ line.quantity }}
+                </td>
+                <td style="padding: 15px; text-align: center;">
+                  <span class="badge badge-line">{{ line.get_status_display|default:line.status }}</span>
+                </td>
+                <td style="padding: 15px; text-align: right;">
+                  <a href="{% url 'asset_purchases:line_detail' line.pk %}" class="btn btn-primary">
+                    Ver más →
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="info-card">
+      <div class="card-header"><h2>Requerimiento de la Unidad</h2></div>
+      <div class="card-body">
+        <div class="label" style="margin-bottom: 0.5rem;">Descripción enviada:</div>
+        <div class="text-preview">{{ asset_request.description }}</div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="card-header"><h2>Bitácora de Seguimiento</h2></div>
+      <div class="card-body">
+        {% if logs %}
+          {% for log in logs %}
+            <div class="log-item">
+              <div class="log-meta">
+                <span><span class="log-action">{{ log.get_action_display }}</span> · <strong>{{ log.actor.username }}</strong></span>
+                <span>{{ log.created_at|date:"d/m/Y H:i" }}</span>
+              </div>
+              {% if log.note %}<div style="margin-top:0.4rem; font-size: 0.9rem; color: #444; background: #fffbe6; padding: 10px; border-radius: 6px; border: 1px solid #ffe58f;">{{ log.note }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <div style="text-align: center; color: var(--gray); padding: 1rem;">No hay registros históricos.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+        SIFEUCR — Federación de Estudiantes de la Universidad de Costa Rica
+    </footer>
+
+  </body>
+</html>

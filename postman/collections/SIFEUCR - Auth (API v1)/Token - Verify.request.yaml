@@ -1,0 +1,24 @@
+$kind: http-request
+description: |
+  Verifica que el access token sea válido.
+
+  Env vars requeridas:
+  - accessToken
+url: "{{baseUrl}}/auth/token/verify/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "token": "{{accessToken}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 3000

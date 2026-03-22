@@ -1,0 +1,12 @@
+$kind: http-request
+name: Review
+url: "{{baseUrl}}/service_purchases/requests/11/review/"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "action": "approve",
+      "reviewer_note": "Todo correcto."
+    }
+order: 3933482655875292

@@ -1,0 +1,5 @@
+$kind: http-request
+name: Review - inbox
+url: "{{baseUrl}}/service_purchases/inbox_review/"
+method: GET
+order: 3864979327418513

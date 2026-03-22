@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignar Precio Final · SIFEUCR</title>
+    <style>
+        :root {
+            --primary: #006699; --primary-dark: #004466; --accent-blue: #00a3e0;
+            --success: #28a745; --light: #f8f9fa; --border: #dee2e6; --gray: #6c757d;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background-color: #f0f2f5; color: #333;
+            display: flex; align-items: center; justify-content: center;
+            min-height: 100vh; margin: 0; padding: 1.5rem;
+        }
+
+        .form-card { 
+            background: white; border-radius: 12px; border: 1px solid var(--border); 
+            padding: 2.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            max-width: 500px; width: 100%;
+        }
+
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { color: var(--primary); margin: 0 0 10px 0; font-size: 1.5rem; }
+        .header p { color: var(--gray); font-size: 0.9rem; margin: 0; }
+
+        .reference-box {
+            background: var(--light); border-radius: 8px; padding: 1rem;
+            margin-bottom: 2rem; border-left: 4px solid var(--accent-blue);
+        }
+        .ref-label { font-size: 0.75rem; font-weight: 800; color: var(--gray); text-transform: uppercase; }
+        .ref-value { font-size: 1.2rem; font-weight: 700; color: var(--dark); display: block; }
+
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem; }
+        
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-prefix { position: absolute; left: 12px; font-weight: bold; color: var(--gray); }
+        
+        input[type="number"], input[type="text"] {
+            width: 100%; padding: 12px 12px 12px 30px; border: 2px solid var(--border);
+            border-radius: 8px; font-size: 1.1rem; font-weight: 600; outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus { border-color: var(--accent-blue); }
+
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2rem; }
+        
+        .btn { 
+            padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; 
+            text-align: center; text-decoration: none; border: none; font-size: 0.95rem;
+        }
+        .btn-submit { background: var(--success); color: white; transition: background 0.2s; }
+        .btn-submit:hover { background: #218838; }
+        .btn-cancel { background: #eee; color: var(--gray); transition: background 0.2s; }
+        .btn-cancel:hover { background: #e2e2e2; }
+
+        .help-text { font-size: 0.8rem; color: var(--gray); margin-top: 10px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+    <div class="form-card">
+        <div class="header">
+            <h1>Asignar Precio Final</h1>
+            <p>{{ annual_asset.name }}</p>
+        </div>
+
+        <div class="reference-box">
+            <span class="ref-label">Precio Estimado Inicial</span>
+            <span class="ref-value">₡{{ annual_asset.estimated_unit_price|floatformat:2 }}</span>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="final_unit_price">Nuevo Precio Unitario Final</label>
+                <div class="input-wrapper">
+                    <span class="input-prefix">₡</span>
+                    <input 
+                        type="number" 
+                        id="final_unit_price" 
+                        name="final_unit_price" 
+                        step="0.01" 
+                        min="0"
+                        placeholder="0.00"
+                        value="{{ annual_asset.final_unit_price|default:'' }}"
+                        required
+                        autofocus
+                    >
+                </div>
+                <p class="help-text">
+                    Al guardar, se actualizará el costo final en todas las líneas de solicitudes asociadas a este activo.
+                </p>
+            </div>
+
+            <div class="btn-group">
+                <a href="{% url 'asset_purchases:annual_asset_details' annual_asset.id %}" class="btn btn-cancel">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-submit">
+                    Guardar Precio
+                </button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

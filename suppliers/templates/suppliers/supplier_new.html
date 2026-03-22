@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscribir proveedor · SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73; --success: #28a745;
+        --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+        --error: #b00020;
+      }
+      
+      body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        max-width: 900px; margin: 0 auto; padding: 2rem 1rem;
+        background-color: #f0f2f5; color: var(--dark); line-height: 1.5;
+      }
+
+      /* Encabezado */
+      .header-section { margin-bottom: 2rem; border-bottom: 3px solid var(--primary); padding-bottom: 1rem; }
+      h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+      .info-banner { background: #e7f3f8; color: #004a6e; padding: 1rem; border-radius: 8px; font-size: 0.9rem; margin-top: 10px; border-left: 4px solid var(--primary); }
+
+      /* Tarjeta de Formulario */
+      .form-card { 
+        background: white; padding: 2.5rem; border-radius: 12px; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 1px solid var(--border);
+      }
+      
+      .form-section { margin-bottom: 2rem; }
+      .form-section-title { 
+        font-size: 0.85rem; font-weight: 800; color: var(--gray); 
+        text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #eee;
+        padding-bottom: 0.5rem; margin-bottom: 1.2rem;
+      }
+
+      /* Grid de inputs */
+      .input-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+      .full-width { grid-column: span 2; }
+
+      label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; color: #444; }
+      input, select, textarea { 
+        width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; 
+        font-size: 0.95rem; outline: none; transition: all 0.2s; box-sizing: border-box;
+      }
+      input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,102,153,0.1); }
+      
+      textarea { min-height: 100px; resize: vertical; }
+
+      /* Checkboxes de Categorías */
+      .category-box { 
+        background: var(--light); border: 1px solid var(--border); 
+        padding: 1.2rem; border-radius: 8px; margin-top: 0.5rem; 
+      }
+      .checkbox-grid { 
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
+        gap: 0.8rem; margin-top: 1rem; 
+      }
+      .checkbox-item { 
+        display: flex; align-items: center; gap: 8px; font-weight: 400; 
+        font-size: 0.9rem; cursor: pointer; padding: 4px; border-radius: 4px;
+      }
+      .checkbox-item:hover { background: #e9ecef; }
+      input[type="checkbox"] { width: auto; cursor: pointer; }
+
+      /* Errores */
+      .error-box { background: #fdecea; color: var(--error); padding: 1rem; border-radius: 6px; border: 1px solid var(--error); margin-bottom: 1.5rem; font-size: 0.9rem; }
+
+      /* Botones */
+      .form-actions { display: flex; align-items: center; gap: 1.5rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #eee; }
+      .btn { 
+        padding: 0.8rem 1.8rem; border-radius: 6px; font-weight: bold; 
+        cursor: pointer; text-decoration: none; border: none; font-size: 1rem; transition: all 0.2s;
+      }
+      .btn-submit { background: var(--success); color: white; box-shadow: 0 4px 6px rgba(40,167,69,0.2); }
+      .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 12px rgba(40, 167, 69, 0.3); }
+      .btn-back { color: var(--gray); font-weight: 600; text-decoration: none; }
+      .btn-back:hover { color: var(--dark); text-decoration: underline; }
+
+      .muted { color: var(--gray); font-size: 0.85rem; margin-top: 4px; }
+
+      @media (max-width: 650px) {
+        .input-grid { grid-template-columns: 1fr; }
+        .full-width { grid-column: span 1; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="header-section">
+      <h1>Inscribir nuevo proveedor</h1>
+      <div class="info-banner">
+        <strong>Nota:</strong> Esta acción creará un borrador y enviará una solicitud de alta al departamento correspondiente para su revisión y activación.
+      </div>
+    </div>
+
+    {% if error %}
+      <div class="error-box">
+        <strong>⚠️ Error en el formulario:</strong><br>{{ error }}
+      </div>
+    {% endif %}
+
+    <form method="post" class="form-card">
+      {% csrf_token %}
+
+      <div class="form-section">
+        <div class="form-section-title">Identidad Legal y Financiera</div>
+        <div class="input-grid">
+          <div class="full-width">
+            <label>Razón Social (Nombre Legal)</label>
+            <input name="legal_name" required placeholder="Ej: Servicios Médicos S.A.">
+          </div>
+          <div>
+            <label>Nombre Comercial</label>
+            <input name="trade_name" placeholder="Ej: Clínica Salud">
+          </div>
+          <div>
+            <label>Cédula (Física, Jurídica o DIMEX)</label>
+            <input name="id_number" required>
+          </div>
+          <div class="full-width">
+            <label>Cuenta IBAN</label>
+            <input name="iban" placeholder="CR00000000000000000000" style="font-family: monospace;">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Información de Contacto</div>
+        <div class="input-grid">
+          <div>
+            <label>Correo Electrónico</label>
+            <input name="email" type="email" placeholder="ejemplo@proveedor.com">
+          </div>
+          <div>
+            <label>Teléfono</label>
+            <input name="phone_number" placeholder="88888888">
+          </div>
+          <div>
+            <label>Provincia</label>
+            <select name="province" required>
+              <option value="" disabled selected>— Seleccione —</option>
+              {% for value, label in province_choices %}
+                <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Categorización y Contexto</div>
+        <div class="category-box">
+          <label style="margin-bottom: 0;">Categorías de servicios</label>
+          <div class="muted">Seleccione todas las categorías que el proveedor puede cubrir.</div>
+          <div class="checkbox-grid">
+            {% for c in categories %}
+              <label class="checkbox-item">
+                <input type="checkbox" name="categories" value="{{ c.id }}">
+                {{ c.name }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem;">
+          <label>Notas o contexto adicional (opcional)</label>
+          <textarea name="requester_note" placeholder="Indique por qué se solicita este proveedor o cualquier detalle relevante para la revisión..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-submit">Enviar a revisión</button>
+        <a href="/purchases/new/" class="btn-back">Cancelar y volver</a>
+      </div>
+    </form>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem;">
+      SIFEUCR — Federación de Estudiantes de la Universidad de Costa Rica 
+    </footer>
+
+  </body>
+</html>

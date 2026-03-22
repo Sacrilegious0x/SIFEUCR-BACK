@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bandeja de Revisión de Proveedores · SIFEUCR</title>
+    <style>
+      :root {
+        --primary: #006699; --primary-hover: #004d73; --accent: #1c7ed6;
+        --success: #28a745; --warning: #ffc107; --danger: #dc3545;
+        --light: #f8f9fa; --dark: #343a40; --gray: #6c757d; --border: #dee2e6;
+      }
+      
+      body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        max-width: 1300px; margin: 0 auto; padding: 2rem 1.5rem;
+        color: var(--dark); background-color: #f0f2f5; 
+      }
+      
+      /* Header Area */
+      .header-area { 
+        display: flex; justify-content: space-between; align-items: flex-start; 
+        margin-bottom: 2rem; border-bottom: 3px solid var(--primary); padding-bottom: 1rem;
+      }
+      .header-title h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+      .header-title p { margin: 5px 0 0; color: var(--gray); font-size: 0.95rem; }
+
+      .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+      .btn-home { color: var(--gray); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
+      .btn-home:hover { color: var(--primary); text-decoration: underline; }
+
+      /* Search Section */
+      .search-card { 
+        background: white; padding: 1.25rem; border-radius: 12px; 
+        margin-bottom: 2rem; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+      }
+      .search-form { display: flex; gap: 0; max-width: 500px; }
+      .search-input { 
+        flex-grow: 1; padding: 0.75rem 1rem; border: 2px solid #ddd; 
+        border-radius: 8px 0 0 8px; outline: none; font-size: 0.95rem;
+      }
+      .search-input:focus { border-color: var(--primary); }
+      .search-btn { 
+        background: var(--primary); color: white; border: none; 
+        padding: 0 1.5rem; border-radius: 0 8px 8px 0; cursor: pointer; font-weight: 600;
+      }
+
+      /* Table Container */
+      .table-card { 
+        background: white; border-radius: 12px; border: 1px solid var(--border); 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; 
+      }
+      .table-responsive { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+      th { 
+        background: var(--light); color: var(--primary); text-align: left; 
+        padding: 1rem; font-size: 0.75rem; text-transform: uppercase; 
+        letter-spacing: 1px; border-bottom: 2px solid #eee;
+      }
+      td { padding: 1rem; border-bottom: 1px solid #f1f1f1; font-size: 0.9rem; vertical-align: middle; }
+      tr:hover { background-color: #f9fbff; }
+
+      .id-badge { 
+        background: var(--primary); color: white; padding: 4px 10px; 
+        border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 0.85rem; 
+      }
+      .id-badge:hover { background: var(--accent); }
+
+      .badge { 
+        padding: 4px 10px; border-radius: 50px; font-size: 0.7rem; 
+        font-weight: bold; text-transform: uppercase; border: 1px solid #ddd; 
+        display: inline-block;
+      }
+      .action-create { background: #e7f3f8; color: var(--primary); border-color: var(--primary); }
+      .action-update { background: #f3f0ff; color: #6741d9; border-color: #d0bfff; }
+      
+      .status-pending { background: #fff4e5; color: #b45309; border-color: #fde68a; }
+      .status-approved { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+
+      .supplier-name { font-weight: 600; color: var(--dark); display: block; }
+      .supplier-id { font-family: monospace; color: var(--gray); font-size: 0.8rem; }
+
+      .date-cell { white-space: nowrap; font-size: 0.8rem; line-height: 1.4; color: var(--gray); }
+      .date-label { font-weight: bold; color: var(--dark); margin-right: 4px; }
+
+      .empty-state { padding: 4rem; text-align: center; color: var(--gray); }
+    </style>
+  </head>
+  <body>
+
+    <div class="header-area">
+      <div class="header-title">
+        <h1>📥 Revisión de Proveedores</h1>
+        <p>Gestión del catálogo institucional de SIFEUCR.</p>
+      </div>
+      <div class="nav-links">
+        <a href="/home" class="btn-home">Volver al Inicio</a>
+      </div>
+    </div>
+
+    <div class="search-card">
+      <form method="get" class="search-form">
+        <input 
+          type="text" 
+          name="q" 
+          value="{{ search_query|default:'' }}" 
+          placeholder="Buscar por nombre, cédula o usuario..." 
+          class="search-input"
+        >
+        <button type="submit" class="search-btn">Filtrar</button>
+      </form>
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Acción</th>
+              <th>Estado</th>
+              <th>Proveedor</th>
+              <th>Unidad ejecutora</th>
+              <th>Fechas (Creación / Act.)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>
+                  <a href="{% url 'suppliers:review_change_request' row.id %}" class="id-badge">
+                    #{{ row.id }}
+                  </a>
+                </td>
+
+                <td>
+                  <span class="badge {% if row.action == 'CREATE' %}action-create{% else %}action-update{% endif %}">
+                    {% if row.action == 'CREATE' %}Alta Nueva{% else %}Actualización{% endif %}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="badge {% if row.status == 'PENDING' %}status-pending{% elif row.status == 'APPROVED' %}status-approved{% endif %}">
+                    {{ row.get_status_display|default:row.status }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="supplier-name">{{ row.draft.trade_name|default:row.draft.legal_name }}</span>
+                  <span class="supplier-id">{{ row.draft.id_number }}</span>
+                </td>
+
+                <td>
+                  {% if row.executing_unit %}
+                    <div style="font-weight: 500; color: var(--dark);">{{ row.executing_unit.name }}</div>
+                    <div style="font-size: 0.75rem; color: var(--gray);">{{ row.executing_unit.acronym|default:"" }}</div>
+                  {% else %}
+                    <div style="color: var(--gray);">—</div>
+                  {% endif %}
+                </td>
+
+                <td class="date-cell">
+                  <div>
+                    <span class="date-label">Cre:</span> {{ row.created_at|date:"d/m/Y H:i" }}
+                  </div>
+                  <div>
+                    <span class="date-label">Act:</span> {{ row.updated_at|date:"d/m/Y H:i" }}
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6" class="empty-state">
+                  <p>No hay solicitudes pendientes de revisión.</p>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--gray); font-size: 0.8rem; padding-bottom: 2rem;">
+      SIFEUCR — Módulo de Administración de Proveedores · {% now "Y" %}
+    </footer>
+
+  </body>
+</html>
